@@ -8,6 +8,8 @@ import androidx.compose.ui.Modifier
 import tachiyomi.presentation.core.components.miuix.ButtonColors
 import tachiyomi.presentation.core.components.miuix.ButtonElevation
 import tachiyomi.presentation.core.components.miuix.IconButtonColors
+import tachiyomi.presentation.core.theme.LocalGlassBar
+import top.yukonga.miuix.kmp.glass.GlassIconButton
 import top.yukonga.miuix.kmp.theme.LocalContentColor
 import tachiyomi.presentation.core.components.miuix.ButtonDefaults as MaterialButtonDefaults
 import tachiyomi.presentation.core.components.miuix.IconButtonDefaults as MaterialIconButtonDefaults
@@ -82,6 +84,10 @@ fun IconButton(
     colors: IconButtonColors = MaterialIconButtonDefaults.iconButtonColors(),
     content: @Composable () -> Unit,
 ) {
+    if (LocalGlassBar.current && enabled) {
+        GlassIconButton(onClick = onClick, modifier = modifier, content = content)
+        return
+    }
     MiuixIconButton(
         onClick = onClick,
         modifier = modifier,

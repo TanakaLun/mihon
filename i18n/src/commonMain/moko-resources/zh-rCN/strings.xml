@@ -496,6 +496,10 @@
     <string name="pref_theme_key_color">主题色</string>
     <string name="pref_theme_palette_style">配色风格</string>
     <string name="pref_theme_color_spec">配色规范</string>
+    <string name="pref_theme_surface_style">材质风格</string>
+    <string name="theme_surface_style_none">无</string>
+    <string name="theme_surface_style_blur">模糊</string>
+    <string name="theme_surface_style_glass">玻璃</string>
     <string name="key_color_blue">蓝色</string>
     <string name="key_color_green">绿色</string>
     <string name="key_color_purple">紫色</string>
@@ -738,6 +742,7 @@
     <string name="onboarding_storage_help_action">存储指南</string>
     <string name="pref_storage_location">存储位置</string>
     <string name="onboarding_storage_action_select">选择文件夹</string>
+    <string name="onboarding_storage_description">选择一个文件夹，让 %s 存储下载的章节、备份等内容。建议使用专用文件夹。</string>
     <string name="onboarding_storage_info">选择一个文件夹供 %1$s 存放下载章节、备份文件等。 \n \n推荐使用一个专门的文件夹。 \n \n已选文件夹：%2$s</string>
     <string name="available_disk_space_info">%1$s / %2$s</string>
     <string name="theme_nord">Nord</string>

@@ -74,14 +74,14 @@ fun ChapterSettingsDialog(
         ),
         tabOverflowMenuContent = { closeMenu ->
             DropdownMenuItem(
-                text = { Text(stringResource(MR.strings.set_chapter_settings_as_default)) },
+                text = stringResource(MR.strings.set_chapter_settings_as_default),
                 onClick = {
                     showSetAsDefaultDialog = true
                     closeMenu()
                 },
             )
             DropdownMenuItem(
-                text = { Text(stringResource(MR.strings.action_reset)) },
+                text = stringResource(MR.strings.action_reset),
                 onClick = {
                     onResetToDefault()
                     closeMenu()

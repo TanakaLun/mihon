@@ -13,9 +13,21 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 ## [Unreleased]
 
 ### Fixed
+- Show reader action sheets and dialogs through the Miuix scaffold.
+- Use Miuix dropdowns for reader choices and card-based rows in the page action sheet.
+- Remove the title from the More page app bar.
+- Match action popups and filter selection menus to Miuix menu rows.
+- Show scrolling library content behind blurred and glass headers and give glass header buttons more space.
+- Keep home page headers clear of the status bar and match tabs to the selected blur or glass style.
+- Adapt the glass sidebar to window width, allow expanding and collapsing it, and keep page content clear of it.
+- Keep navigation selection on the destination while switching pages and preserve the floating glass bar layout on older devices.
+- Include bars behind blurred popup menus so their backgrounds match the page.
+- Restore scrolling on the More page.
 - Fix spacing inside bottom sheet settings cards and use a dropdown to switch settings pages.
 - Group bottom sheet settings in rounded cards and match their spacing and colors to the Miuix style.
 ### Added
+- Add a scrolling page header to More.
+- Choose None, Blur or Glass in theme settings to change the appearance of bars, dropdown menus, dialogs and bottom sheets.
 - Add experimental high quality reader renderer (Settings → Advanced → Use high quality renderer) with better image scaling, page transition animations, dual page view and display cutout handling ([@wwww-wwww](https://github.com/wwww-wwww)) ([#3388](https://github.com/mihonapp/mihon/pull/3388))
   - Match background and transition page colors to the old reader ([@AntsyLich](https://github.com/AntsyLich)) ([#3765](https://github.com/mihonapp/mihon/pull/3765))
   - Support the Fit width, Fit height and Original size scale types and the zoom start position ([@wwww-wwww](https://github.com/wwww-wwww)) ([#3801](https://github.com/mihonapp/mihon/pull/3801))
@@ -45,6 +57,9 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 - Show a thumbnail next to each chapter when the source provides one, which can be turned on per entry in the chapter settings' Display tab ([@AntsyLich](https://github.com/AntsyLich), [@Secozzi](https://github.com/Secozzi)) ([#4260](https://github.com/mihonapp/mihon/pull/4260))
 
 ### Changed
+- Give More a larger app icon in the scrolling page header and keep its settings in one card.
+- Use full-width action rows in the source options dialog.
+- Redesign initial setup with theme previews and consistent settings cards.
 - Use rounded search fields with clear and cancel controls, and simplify settings search result rows.
 - Redesign About with an animated app logo and name, translucent link cards and a simpler version display, and translate pull-to-refresh messages.
 - Show the last automatic backup time below the backup notice and align export selection rows with other dialogs.

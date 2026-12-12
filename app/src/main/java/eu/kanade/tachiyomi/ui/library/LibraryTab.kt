@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.ui.library
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.ReportDrawnWhen
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -20,6 +21,7 @@ import eu.kanade.presentation.category.components.ChangeCategoryDialog
 import eu.kanade.presentation.library.DeleteLibraryMangaDialog
 import eu.kanade.presentation.library.LibrarySettingsDialog
 import eu.kanade.presentation.library.components.LibraryContent
+import eu.kanade.presentation.library.components.LibraryTabs
 import eu.kanade.presentation.library.components.LibraryToolbar
 import eu.kanade.presentation.manga.components.LibraryBottomActionMenu
 import eu.kanade.presentation.more.onboarding.GETTING_STARTED_URL
@@ -80,6 +82,17 @@ fun LibraryTab() {
         started
     }
 
+    val categories = state.displayedCategories
+    val pagerState = rememberPagerState(state.coercedActiveCategoryIndex) { categories.size }
+    LaunchedEffect(categories) {
+        if (categories.isNotEmpty() && pagerState.currentPage > categories.lastIndex) {
+            pagerState.scrollToPage(categories.lastIndex)
+        }
+    }
+    LaunchedEffect(pagerState.currentPage) {
+        viewModel.updateActiveCategoryIndex(pagerState.currentPage)
+    }
+
     Scaffold(
         topBar = { scrollBehavior ->
             val title = state.getToolbarTitle(
@@ -112,6 +125,18 @@ fun LibraryTab() {
                 searchQuery = state.searchQuery,
                 onSearchQueryChange = viewModel::search,
                 scrollBehavior = scrollBehavior,
+                bottomContent = {
+                    if ((state.showCategoryTabs || !state.searchQuery.isNullOrEmpty()) &&
+                        categories.isNotEmpty() && (categories.size > 1 || !categories.first().isSystemCategory)
+                    ) {
+                        LibraryTabs(
+                            categories = categories,
+                            pagerState = pagerState,
+                            getItemCountForCategory = { state.getItemCountForCategory(it) },
+                            onTabItemClick = { page -> scope.launch { pagerState.animateScrollToPage(page) } },
+                        )
+                    }
+                },
             )
         },
         bottomBar = {
@@ -156,10 +181,8 @@ fun LibraryTab() {
                     searchQuery = state.searchQuery,
                     selection = state.selection,
                     contentPadding = contentPadding,
-                    currentPage = state.coercedActiveCategoryIndex,
+                    pagerState = pagerState,
                     hasActiveFilters = state.hasActiveFilters,
-                    showPageTabs = state.showCategoryTabs || !state.searchQuery.isNullOrEmpty(),
-                    onChangeCurrentPage = viewModel::updateActiveCategoryIndex,
                     onClickManga = { navigator.push(MangaRoute(it)) },
                     onContinueReadingClicked = { it: LibraryManga ->
                         scope.launch {
@@ -183,7 +206,6 @@ fun LibraryTab() {
                     onGlobalSearchClicked = {
                         navigator.push(GlobalSearchRoute(viewModel.state.value.searchQuery ?: ""))
                     },
-                    getItemCountForCategory = { state.getItemCountForCategory(it) },
                     getDisplayMode = { viewModel.getDisplayMode() },
                     getColumnsForOrientation = { viewModel.getColumnsForOrientation(it) },
                     getItemsForCategory = { state.getItemsForCategory(it) },

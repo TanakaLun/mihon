@@ -407,7 +407,7 @@ private fun DownloadQueueItemMenu(
         DropdownMenu(expanded = expanded, onDismissRequest = closeMenu) {
             if (canMoveToTop) {
                 DropdownMenuItem(
-                    text = { Text(stringResource(MR.strings.action_move_to_top)) },
+                    text = stringResource(MR.strings.action_move_to_top),
                     onClick = {
                         closeMenu()
                         onMove(true)
@@ -415,7 +415,7 @@ private fun DownloadQueueItemMenu(
                 )
             }
             DropdownMenuItem(
-                text = { Text(stringResource(MR.strings.action_move_to_top_all_for_series)) },
+                text = stringResource(MR.strings.action_move_to_top_all_for_series),
                 onClick = {
                     closeMenu()
                     onMoveSeries(true)
@@ -423,7 +423,7 @@ private fun DownloadQueueItemMenu(
             )
             if (canMoveToBottom) {
                 DropdownMenuItem(
-                    text = { Text(stringResource(MR.strings.action_move_to_bottom)) },
+                    text = stringResource(MR.strings.action_move_to_bottom),
                     onClick = {
                         closeMenu()
                         onMove(false)
@@ -431,21 +431,21 @@ private fun DownloadQueueItemMenu(
                 )
             }
             DropdownMenuItem(
-                text = { Text(stringResource(MR.strings.action_move_to_bottom_all_for_series)) },
+                text = stringResource(MR.strings.action_move_to_bottom_all_for_series),
                 onClick = {
                     closeMenu()
                     onMoveSeries(false)
                 },
             )
             DropdownMenuItem(
-                text = { Text(stringResource(MR.strings.action_cancel)) },
+                text = stringResource(MR.strings.action_cancel),
                 onClick = {
                     closeMenu()
                     onCancel()
                 },
             )
             DropdownMenuItem(
-                text = { Text(stringResource(MR.strings.cancel_all_for_series)) },
+                text = stringResource(MR.strings.cancel_all_for_series),
                 onClick = {
                     closeMenu()
                     onCancelSeries()

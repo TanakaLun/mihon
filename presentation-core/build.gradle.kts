@@ -29,6 +29,7 @@ dependencies {
     api(libs.miuix.nav)
     api(libs.miuix.preference)
     api(libs.miuix.ui)
+    api("top.yukonga.miuix.kmp:miuix-glass:${libs.versions.miuix.get()}")
     implementation(projects.icons.materialSymbols)
 
     // Compose

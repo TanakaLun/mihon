@@ -436,20 +436,28 @@ fun TopAppBar(
     scrollBehavior: TopAppBarScrollBehavior? = null,
     expandedHeight: Dp = 64.dp,
 ) {
-    top.yukonga.miuix.kmp.basic.Surface(color = colors.containerColor) {
-        Row(
-            modifier = modifier
-                .fillMaxWidth()
-                .windowInsetsPadding(windowInsets)
-                .height(56.dp)
-                .padding(horizontal = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
+    tachiyomi.presentation.core.theme.SurfaceBar(glassBackground = true) {
+        top.yukonga.miuix.kmp.basic.Surface(
+            color = if (tachiyomi.presentation.core.theme.LocalContentBackdrop.current != null) {
+                androidx.compose.ui.graphics.Color.Transparent
+            } else {
+                colors.containerColor
+            },
         ) {
-            navigationIcon()
-            Box(modifier = Modifier.weight(1f)) {
-                title()
+            Row(
+                modifier = modifier
+                    .fillMaxWidth()
+                    .windowInsetsPadding(windowInsets)
+                    .height(56.dp)
+                    .padding(horizontal = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                navigationIcon()
+                Box(modifier = Modifier.weight(1f)) {
+                    title()
+                }
+                actions()
             }
-            actions()
         }
     }
 }

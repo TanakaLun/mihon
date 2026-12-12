@@ -9,6 +9,7 @@ import eu.kanade.presentation.category.visualName
 import tachiyomi.domain.category.model.Category
 import tachiyomi.presentation.core.components.miuix.MiuixTabItem
 import tachiyomi.presentation.core.components.miuix.MiuixTabRow
+import tachiyomi.presentation.core.theme.surfaceBarColor
 
 @Composable
 internal fun LibraryTabs(
@@ -29,5 +30,6 @@ internal fun LibraryTabs(
         selectedTabIndex = currentPageIndex,
         onTabSelected = onTabItemClick,
         scrollable = true,
+        containerColor = surfaceBarColor(),
     )
 }

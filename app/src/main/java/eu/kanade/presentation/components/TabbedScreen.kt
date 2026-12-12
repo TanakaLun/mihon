@@ -22,6 +22,7 @@ import tachiyomi.presentation.core.components.miuix.MiuixTabRow
 import tachiyomi.presentation.core.components.miuix.SnackbarHost
 import tachiyomi.presentation.core.components.miuix.SnackbarHostState
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.surfaceBarColor
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 
 @Composable
@@ -59,6 +60,7 @@ fun TabbedScreen(
                                 badgeCount = tabItem.badgeNumber,
                             )
                         },
+                        containerColor = surfaceBarColor(),
                         selectedTabIndex = state.currentPage,
                         onTabSelected = { scope.launch { state.animateScrollToPage(it) } },
                     )

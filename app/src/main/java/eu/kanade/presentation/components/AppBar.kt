@@ -4,8 +4,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -13,6 +15,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -39,7 +42,13 @@ import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.miuix.IconButton
 import tachiyomi.presentation.core.components.miuix.rememberTooltipPositionProvider
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.LocalContentBackdrop
+import tachiyomi.presentation.core.theme.LocalGlassBar
+import tachiyomi.presentation.core.theme.LocalThemeSurfaceStyle
 import tachiyomi.presentation.core.theme.MihonTheme
+import tachiyomi.presentation.core.theme.SurfaceBar
+import tachiyomi.presentation.core.theme.ThemeSurfaceStyle
+import tachiyomi.presentation.core.theme.surfaceBarColor
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.InputField
 import top.yukonga.miuix.kmp.basic.PlainTooltip
@@ -49,6 +58,7 @@ import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TooltipAnchorPosition
 import top.yukonga.miuix.kmp.basic.TooltipBox
 import top.yukonga.miuix.kmp.basic.rememberTooltipState
+import top.yukonga.miuix.kmp.glass.GlassTopAppBar
 import top.yukonga.miuix.kmp.theme.LocalContentColor
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.basic.Text as MiuixText
@@ -73,6 +83,9 @@ fun AppBar(
     actionModeActions: @Composable RowScope.() -> Unit = {},
 
     scrollBehavior: ScrollBehavior? = null,
+    expandable: Boolean = true,
+    titleAlpha: () -> Float = { 1f },
+    backgroundAlpha: () -> Float = { 1f },
     bottomContent: @Composable () -> Unit = {},
 ) {
     val isActionMode by remember(actionModeCounter) {
@@ -82,36 +95,69 @@ fun AppBar(
         LocalWindowInfo.current.containerSize.width.toDp()
     }
     val isWideScreen = windowWidth >= 840.dp
-    val containerColor = backgroundColor ?: MiuixTheme.colorScheme.surface
-
-    MiuixTopAppBar(
-        title = if (isActionMode) actionModeCounter.toString() else title.orEmpty(),
-        modifier = modifier,
-        expandable = scrollBehavior != null && !isWideScreen && !isActionMode,
-        color = containerColor,
-        subtitle = if (isActionMode) "" else subtitle.orEmpty(),
-        scrollBehavior = scrollBehavior,
-        navigationIcon = {
-            if (isActionMode) {
-                IconButton(onClick = onCancelActionMode) {
-                    Icon(
-                        imageVector = MaterialSymbols.Rounded.Close,
-                        contentDescription = stringResource(MR.strings.action_cancel),
-                    )
-                }
-            } else {
-                navigateUp?.let {
-                    IconButton(onClick = it) {
-                        UpIcon(navigationIcon = navigationIcon)
-                    }
+    val barNavigation: @Composable () -> Unit = {
+        if (isActionMode) {
+            IconButton(onClick = onCancelActionMode) {
+                Icon(
+                    imageVector = MaterialSymbols.Rounded.Close,
+                    contentDescription = stringResource(MR.strings.action_cancel),
+                )
+            }
+        } else {
+            navigateUp?.let {
+                IconButton(onClick = it) {
+                    UpIcon(navigationIcon = navigationIcon)
                 }
             }
-        },
-        actions = {
-            if (isActionMode) actionModeActions() else actions()
-        },
-        bottomContent = bottomContent,
-    )
+        }
+    }
+    val barActions: @Composable RowScope.() -> Unit = {
+        if (isActionMode) actionModeActions() else actions()
+    }
+    if (LocalThemeSurfaceStyle.current == ThemeSurfaceStyle.GLASS) {
+        CompositionLocalProvider(LocalGlassBar provides true) {
+            GlassTopAppBar(
+                title = if (isActionMode) actionModeCounter.toString() else title.orEmpty(),
+                modifier = modifier,
+                expandable = expandable && scrollBehavior != null && !isWideScreen && !isActionMode,
+                subtitle = if (isActionMode) "" else subtitle.orEmpty(),
+                scrollBehavior = scrollBehavior,
+                backdrop = LocalContentBackdrop.current,
+                progressiveBlur = true,
+                titleAlpha = { if (isActionMode) 1f else titleAlpha() },
+                backgroundAlpha = { if (isActionMode) 1f else backgroundAlpha() },
+                navigationIcon = barNavigation,
+                actions = {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(if (LocalGlassBar.current) 8.dp else 0.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        content = barActions,
+                    )
+                },
+                bottomContent = bottomContent,
+            )
+        }
+    } else {
+        SurfaceBar(backgroundAlpha = { if (isActionMode) 1f else backgroundAlpha() }) {
+            MiuixTopAppBar(
+                title = if (isActionMode) actionModeCounter.toString() else title.orEmpty(),
+                modifier = modifier,
+                expandable = expandable && scrollBehavior != null && !isWideScreen && !isActionMode,
+                color = if (LocalContentBackdrop.current != null) {
+                    surfaceBarColor()
+                } else {
+                    backgroundColor ?: MiuixTheme.colorScheme.surface
+                },
+                titleColor = MiuixTheme.colorScheme.onSurface.copy(alpha = if (isActionMode) 1f else titleAlpha()),
+                largeTitleColor = MiuixTheme.colorScheme.onSurface.copy(alpha = if (isActionMode) 1f else titleAlpha()),
+                subtitle = if (isActionMode) "" else subtitle.orEmpty(),
+                scrollBehavior = scrollBehavior,
+                navigationIcon = barNavigation,
+                actions = barActions,
+                bottomContent = bottomContent,
+            )
+        }
+    }
 }
 
 @Composable
@@ -132,49 +178,52 @@ fun AppBar(
 
     bottomContent: @Composable () -> Unit = {},
 ) {
-    val containerColor = backgroundColor ?: MiuixTheme.colorScheme.surface
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .background(containerColor)
-            .statusBarsPadding(),
-    ) {
-        Row(
-            modifier = Modifier
+    val containerColor = backgroundColor ?: surfaceBarColor()
+    SurfaceBar(glassBackground = true) {
+        Column(
+            modifier = modifier
                 .fillMaxWidth()
-                .heightIn(min = 56.dp)
-                .padding(horizontal = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
+                .background(containerColor)
+                .statusBarsPadding(),
         ) {
-            if (isActionMode) {
-                IconButton(onClick = onCancelActionMode) {
-                    Icon(
-                        imageVector = MaterialSymbols.Rounded.Close,
-                        contentDescription = stringResource(MR.strings.action_cancel),
-                    )
-                }
-            } else {
-                navigateUp?.let {
-                    IconButton(onClick = it) {
-                        UpIcon(navigationIcon = navigationIcon)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 56.dp)
+                    .padding(horizontal = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (isActionMode) {
+                    IconButton(onClick = onCancelActionMode) {
+                        Icon(
+                            imageVector = MaterialSymbols.Rounded.Close,
+                            contentDescription = stringResource(MR.strings.action_cancel),
+                        )
+                    }
+                } else {
+                    navigateUp?.let {
+                        IconButton(onClick = it) {
+                            UpIcon(navigationIcon = navigationIcon)
+                        }
                     }
                 }
-            }
 
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(horizontal = 8.dp),
-            ) {
-                titleContent()
-            }
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(horizontal = 8.dp),
+                ) {
+                    titleContent()
+                }
 
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                content = actions,
-            )
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(if (LocalGlassBar.current) 8.dp else 0.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    content = actions,
+                )
+            }
+            bottomContent()
         }
-        bottomContent()
     }
 }
 
@@ -240,39 +289,80 @@ fun AppBarActions(
 
     val overflowActions = actions.filterIsInstance<AppBar.OverflowAction>()
     if (overflowActions.isNotEmpty()) {
+        Box {
+            TooltipBox(
+                positionProvider = rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
+                tooltip = {
+                    PlainTooltip {
+                        Text(stringResource(MR.strings.action_menu_overflow_description))
+                    }
+                },
+                state = rememberTooltipState(),
+                focusable = false,
+            ) {
+                IconButton(
+                    onClick = { showMenu = !showMenu },
+                ) {
+                    Icon(
+                        MaterialSymbols.Rounded.MoreVert,
+                        contentDescription = stringResource(MR.strings.action_menu_overflow_description),
+                    )
+                }
+            }
+
+            DropdownMenu(
+                expanded = showMenu,
+                onDismissRequest = { showMenu = false },
+            ) {
+                overflowActions.forEach {
+                    DropdownMenuItem(
+                        onClick = {
+                            it.onClick()
+                            showMenu = false
+                        },
+                        text = it.title,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun AppBarDropdownAction(
+    title: String,
+    icon: ImageVector,
+    expanded: Boolean,
+    onExpandedChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+    iconTint: Color? = null,
+    enabled: Boolean = true,
+    content: @Composable ColumnScope.(closeMenu: () -> Unit) -> Unit,
+) {
+    Box(modifier) {
         TooltipBox(
             positionProvider = rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
-            tooltip = {
-                PlainTooltip {
-                    Text(stringResource(MR.strings.action_menu_overflow_description))
-                }
-            },
+            tooltip = { PlainTooltip { Text(title) } },
             state = rememberTooltipState(),
             focusable = false,
         ) {
             IconButton(
-                onClick = { showMenu = !showMenu },
+                onClick = { onExpandedChange(!expanded) },
+                enabled = enabled,
             ) {
                 Icon(
-                    MaterialSymbols.Rounded.MoreVert,
-                    contentDescription = stringResource(MR.strings.action_menu_overflow_description),
+                    imageVector = icon,
+                    tint = iconTint ?: LocalContentColor.current,
+                    contentDescription = title,
                 )
             }
         }
 
         DropdownMenu(
-            expanded = showMenu,
-            onDismissRequest = { showMenu = false },
+            expanded = expanded,
+            onDismissRequest = { onExpandedChange(false) },
         ) {
-            overflowActions.forEach {
-                DropdownMenuItem(
-                    onClick = {
-                        it.onClick()
-                        showMenu = false
-                    },
-                    text = { Text(it.title, fontWeight = FontWeight.Normal) },
-                )
-            }
+            content { onExpandedChange(false) }
         }
     }
 }
@@ -307,52 +397,57 @@ fun SearchToolbar(
             keyboardController?.hide()
             onClickCloseSearch()
         }
-        Column(
-            modifier = modifier
-                .background(MiuixTheme.colorScheme.surface)
-                .statusBarsPadding(),
-        ) {
-            SearchBar(
-                modifier = Modifier.padding(vertical = 12.dp),
-                inputField = {
-                    InputField(
-                        query = searchQuery,
-                        onQueryChange = onChangeSearchQuery,
-                        onSearch = { query ->
-                            if (query.isNotBlank()) {
-                                onSearch(query)
-                            }
-                            focusManager.clearFocus()
-                            keyboardController?.hide()
-                        },
-                        expanded = true,
-                        onExpandedChange = {},
-                        label = placeholderText ?: stringResource(MR.strings.action_search_hint),
-                        interactionSource = interactionSource,
-                    )
-                },
-                expanded = true,
-                onExpandedChange = { expanded -> if (!expanded) closeSearch() },
-                outsideEndAction = {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        actions()
-                        Text(
-                            text = stringResource(MR.strings.action_cancel),
-                            modifier = Modifier
-                                .padding(end = 12.dp)
-                                .clickable(
-                                    interactionSource = null,
-                                    indication = null,
-                                    onClick = closeSearch,
-                                ),
-                            fontSize = 17.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = MiuixTheme.colorScheme.primary,
+        SurfaceBar(glassBackground = true) {
+            Column(
+                modifier = modifier
+                    .background(surfaceBarColor())
+                    .statusBarsPadding(),
+            ) {
+                SearchBar(
+                    modifier = Modifier.padding(vertical = 12.dp),
+                    inputField = {
+                        InputField(
+                            query = searchQuery,
+                            onQueryChange = onChangeSearchQuery,
+                            onSearch = { query ->
+                                if (query.isNotBlank()) {
+                                    onSearch(query)
+                                }
+                                focusManager.clearFocus()
+                                keyboardController?.hide()
+                            },
+                            expanded = true,
+                            onExpandedChange = {},
+                            label = placeholderText ?: stringResource(MR.strings.action_search_hint),
+                            interactionSource = interactionSource,
                         )
-                    }
-                },
-            ) {}
-            bottomContent()
+                    },
+                    expanded = true,
+                    onExpandedChange = { expanded -> if (!expanded) closeSearch() },
+                    outsideEndAction = {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(if (LocalGlassBar.current) 8.dp else 0.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            actions()
+                            Text(
+                                text = stringResource(MR.strings.action_cancel),
+                                modifier = Modifier
+                                    .padding(end = 12.dp)
+                                    .clickable(
+                                        interactionSource = null,
+                                        indication = null,
+                                        onClick = closeSearch,
+                                    ),
+                                fontSize = 17.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = MiuixTheme.colorScheme.primary,
+                            )
+                        }
+                    },
+                ) {}
+                bottomContent()
+            }
         }
         return
     }

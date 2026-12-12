@@ -7,7 +7,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.AppBarActions
-import eu.kanade.presentation.components.DropdownMenu
+import eu.kanade.presentation.components.AppBarDropdownAction
 import eu.kanade.presentation.components.RadioMenuItem
 import eu.kanade.presentation.components.SearchToolbar
 import eu.kanade.tachiyomi.source.ConfigurableSource
@@ -52,21 +52,43 @@ fun BrowseSourceToolbar(
         onSearch = onSearch,
         onClickCloseSearch = navigateUp,
         actions = {
+            AppBarDropdownAction(
+                title = stringResource(MR.strings.action_display_mode),
+                icon = when (displayMode) {
+                    LibraryDisplayMode.List -> MaterialSymbols.AutoMirroredRoundedFilled.ViewList
+                    LibraryDisplayMode.ComfortableGrid -> MaterialSymbols.RoundedFilled.ViewModule
+                    LibraryDisplayMode.CompactGrid,
+                    LibraryDisplayMode.CoverOnlyGrid,
+                    -> MaterialSymbols.RoundedFilled.ViewCompact
+                },
+                expanded = selectingDisplayMode,
+                onExpandedChange = { selectingDisplayMode = it },
+            ) { closeMenu ->
+                RadioMenuItem(
+                    text = stringResource(MR.strings.action_display_comfortable_grid),
+                    isChecked = displayMode == LibraryDisplayMode.ComfortableGrid,
+                ) {
+                    closeMenu()
+                    onDisplayModeChange(LibraryDisplayMode.ComfortableGrid)
+                }
+                RadioMenuItem(
+                    text = stringResource(MR.strings.action_display_grid),
+                    isChecked = displayMode == LibraryDisplayMode.CompactGrid,
+                ) {
+                    closeMenu()
+                    onDisplayModeChange(LibraryDisplayMode.CompactGrid)
+                }
+                RadioMenuItem(
+                    text = stringResource(MR.strings.action_display_list),
+                    isChecked = displayMode == LibraryDisplayMode.List,
+                ) {
+                    closeMenu()
+                    onDisplayModeChange(LibraryDisplayMode.List)
+                }
+            }
+
             AppBarActions(
                 actions = buildList {
-                    add(
-                        AppBar.Action(
-                            title = stringResource(MR.strings.action_display_mode),
-                            icon = when (displayMode) {
-                                LibraryDisplayMode.List -> MaterialSymbols.AutoMirroredRoundedFilled.ViewList
-                                LibraryDisplayMode.ComfortableGrid -> MaterialSymbols.RoundedFilled.ViewModule
-                                LibraryDisplayMode.CompactGrid,
-                                LibraryDisplayMode.CoverOnlyGrid,
-                                -> MaterialSymbols.RoundedFilled.ViewCompact
-                            },
-                            onClick = { selectingDisplayMode = true },
-                        ),
-                    )
                     if (isLocalSource) {
                         add(
                             AppBar.OverflowAction(
@@ -92,33 +114,6 @@ fun BrowseSourceToolbar(
                     }
                 },
             )
-
-            DropdownMenu(
-                expanded = selectingDisplayMode,
-                onDismissRequest = { selectingDisplayMode = false },
-            ) {
-                RadioMenuItem(
-                    text = { Text(text = stringResource(MR.strings.action_display_comfortable_grid)) },
-                    isChecked = displayMode == LibraryDisplayMode.ComfortableGrid,
-                ) {
-                    selectingDisplayMode = false
-                    onDisplayModeChange(LibraryDisplayMode.ComfortableGrid)
-                }
-                RadioMenuItem(
-                    text = { Text(text = stringResource(MR.strings.action_display_grid)) },
-                    isChecked = displayMode == LibraryDisplayMode.CompactGrid,
-                ) {
-                    selectingDisplayMode = false
-                    onDisplayModeChange(LibraryDisplayMode.CompactGrid)
-                }
-                RadioMenuItem(
-                    text = { Text(text = stringResource(MR.strings.action_display_list)) },
-                    isChecked = displayMode == LibraryDisplayMode.List,
-                ) {
-                    selectingDisplayMode = false
-                    onDisplayModeChange(LibraryDisplayMode.List)
-                }
-            }
         },
         scrollBehavior = scrollBehavior,
     )

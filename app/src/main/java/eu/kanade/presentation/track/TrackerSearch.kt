@@ -296,25 +296,6 @@ private fun SearchResultItem(
                         overflow = TextOverflow.Ellipsis,
                         style = MihonTheme.typography.titleMedium,
                     )
-                    SearchResultItemDropDownMenu(
-                        expanded = dropDownMenuExpanded,
-                        onCollapseMenu = { dropDownMenuExpanded = false },
-                        onCopyName = {
-                            scope.launch {
-                                val clipEntry = ClipData.newPlainText(
-                                    trackSearch.title,
-                                    trackSearch.title,
-                                ).toClipEntry()
-                                clipboard.setClipEntry(clipEntry)
-                            }
-                        },
-                        onOpenInBrowser = {
-                            val url = trackSearch.tracking_url
-                            if (url.isNotBlank()) {
-                                context.openInBrowser(url)
-                            }
-                        },
-                    )
                     if (trackSearch.authors.isNotEmpty() || trackSearch.artists.isNotEmpty()) {
                         Text(
                             text = (trackSearch.authors + trackSearch.artists).distinct().joinToString(),
@@ -362,6 +343,25 @@ private fun SearchResultItem(
                 )
             }
         }
+        SearchResultItemDropDownMenu(
+            expanded = dropDownMenuExpanded,
+            onCollapseMenu = { dropDownMenuExpanded = false },
+            onCopyName = {
+                scope.launch {
+                    val clipEntry = ClipData.newPlainText(
+                        trackSearch.title,
+                        trackSearch.title,
+                    ).toClipEntry()
+                    clipboard.setClipEntry(clipEntry)
+                }
+            },
+            onOpenInBrowser = {
+                val url = trackSearch.tracking_url
+                if (url.isNotBlank()) {
+                    context.openInBrowser(url)
+                }
+            },
+        )
     }
 }
 
@@ -377,14 +377,14 @@ private fun SearchResultItemDropDownMenu(
         onDismissRequest = onCollapseMenu,
     ) {
         DropdownMenuItem(
-            text = { Text(stringResource(MR.strings.action_copy_to_clipboard)) },
+            text = stringResource(MR.strings.action_copy_to_clipboard),
             onClick = {
                 onCopyName()
                 onCollapseMenu()
             },
         )
         DropdownMenuItem(
-            text = { Text(stringResource(MR.strings.action_open_in_browser)) },
+            text = stringResource(MR.strings.action_open_in_browser),
             onClick = {
                 onOpenInBrowser()
             },

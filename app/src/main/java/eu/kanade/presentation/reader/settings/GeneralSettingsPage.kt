@@ -10,6 +10,7 @@ import eu.kanade.tachiyomi.ui.reader.setting.ReadingMode
 import eu.kanade.tachiyomi.util.system.hasDisplayCutout
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.CheckboxItem
+import tachiyomi.presentation.core.components.SelectItem
 import tachiyomi.presentation.core.components.SettingsChipRow
 import tachiyomi.presentation.core.components.SheetCard
 import tachiyomi.presentation.core.components.SliderItem
@@ -38,15 +39,12 @@ internal fun ColumnScope.GeneralPage(viewModel: ReaderSettingsViewModel) {
     SheetCard {
         val readerTheme by viewModel.preferences.readerTheme.collectAsState()
 
-        SettingsChipRow(MR.strings.pref_reader_theme) {
-            themes.forEach { (labelRes, value) ->
-                FilterChip(
-                    selected = readerTheme == value,
-                    onClick = { viewModel.preferences.readerTheme.set(value) },
-                    label = { Text(stringResource(labelRes)) },
-                )
-            }
-        }
+        SelectItem(
+            label = stringResource(MR.strings.pref_reader_theme),
+            options = themes.map { stringResource(it.first) }.toTypedArray(),
+            selectedIndex = themes.indexOfFirst { it.second == readerTheme },
+            onSelect = { viewModel.preferences.readerTheme.set(themes[it].second) },
+        )
 
         CheckboxItem(
             label = stringResource(MR.strings.pref_show_page_number),
@@ -158,15 +156,12 @@ internal fun ColumnScope.GeneralPage(viewModel: ReaderSettingsViewModel) {
                 },
                 pillColor = MihonTheme.colorScheme.surfaceContainerHighest,
             )
-            SettingsChipRow(MR.strings.pref_flash_with) {
-                flashColors.forEach { (labelRes, value) ->
-                    FilterChip(
-                        selected = flashColor == value,
-                        onClick = { flashColorPref.set(value) },
-                        label = { Text(stringResource(labelRes)) },
-                    )
-                }
-            }
+            SelectItem(
+                label = stringResource(MR.strings.pref_flash_with),
+                options = flashColors.map { stringResource(it.first) }.toTypedArray(),
+                selectedIndex = flashColors.indexOfFirst { it.second == flashColor },
+                onSelect = { flashColorPref.set(flashColors[it].second) },
+            )
         }
     }
 }

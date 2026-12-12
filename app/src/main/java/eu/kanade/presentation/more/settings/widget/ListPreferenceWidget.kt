@@ -7,9 +7,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.miuix.AlertDialog
 import tachiyomi.presentation.core.components.miuix.DialogAction
+import tachiyomi.presentation.core.components.miuix.DropdownPreference
 import tachiyomi.presentation.core.i18n.stringResource
 import top.yukonga.miuix.kmp.basic.Icon
-import top.yukonga.miuix.kmp.preference.OverlayDropdownPreference
 import top.yukonga.miuix.kmp.preference.RadioButtonPreference
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
@@ -23,7 +23,7 @@ fun <T> ListPreferenceWidget(
     onValueChange: (T) -> Unit,
 ) {
     val keys = entries.keys.toList()
-    OverlayDropdownPreference(
+    DropdownPreference(
         title = title,
         summary = subtitle,
         startAction = icon?.let { image ->

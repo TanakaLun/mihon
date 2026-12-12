@@ -1,9 +1,9 @@
 package eu.kanade.presentation.more
 
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
+import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.more.settings.widget.SwitchPreferenceWidget
 import eu.kanade.presentation.more.settings.widget.TextPreferenceWidget
 import eu.kanade.tachiyomi.ui.more.DownloadQueueState
@@ -26,7 +26,6 @@ import tachiyomi.presentation.core.components.groupedCardItems
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
-import top.yukonga.miuix.kmp.basic.SmallTitle
 
 @Composable
 fun MoreScreen(
@@ -45,14 +44,20 @@ fun MoreScreen(
 ) {
     val uriHandler = LocalUriHandler.current
 
-    Scaffold { contentPadding ->
+    Scaffold(
+        topBar = { scrollBehavior ->
+            AppBar(
+                title = null,
+                scrollBehavior = scrollBehavior,
+            )
+        },
+    ) { contentPadding ->
         FastScrollLazyColumn(contentPadding = contentPadding) {
             item {
-                LogoHeader(iconPadding = PaddingValues(vertical = 24.dp))
+                LogoHeader()
             }
-            item { SmallTitle(text = stringResource(MR.strings.pref_category_general)) }
             groupedCardItems(
-                keyPrefix = "more-general",
+                keyPrefix = "more",
                 outerTopPadding = 0.dp,
                 outerBottomPadding = 12.dp,
                 items = listOf(
@@ -74,14 +79,6 @@ fun MoreScreen(
                             onCheckedChanged = onIncognitoModeChange,
                         )
                     },
-                ),
-            )
-            item { SmallTitle(text = stringResource(MR.strings.pref_category_downloads)) }
-            groupedCardItems(
-                keyPrefix = "more-downloads",
-                outerTopPadding = 0.dp,
-                outerBottomPadding = 12.dp,
-                items = listOf(
                     CardItem("queue") {
                         val downloadQueueState = downloadQueueStateProvider()
                         TextPreferenceWidget(
@@ -132,14 +129,6 @@ fun MoreScreen(
                             onPreferenceClick = onClickDataAndStorage,
                         )
                     },
-                ),
-            )
-            item { SmallTitle(text = stringResource(MR.strings.pref_category_about)) }
-            groupedCardItems(
-                keyPrefix = "more-about",
-                outerTopPadding = 0.dp,
-                outerBottomPadding = 12.dp,
-                items = listOf(
                     CardItem("settings") {
                         TextPreferenceWidget(
                             title = stringResource(MR.strings.label_settings),

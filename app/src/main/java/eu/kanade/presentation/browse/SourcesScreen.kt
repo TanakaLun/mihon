@@ -1,15 +1,11 @@
 package eu.kanade.presentation.browse
 
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.dp
 import eu.kanade.presentation.browse.components.BaseSourceItem
 import eu.kanade.tachiyomi.ui.browse.source.SourcesViewModel
 import eu.kanade.tachiyomi.ui.browse.source.browse.BrowseSourceViewModel.Listing
@@ -35,6 +31,7 @@ import tachiyomi.presentation.core.theme.MihonTheme
 import tachiyomi.presentation.core.theme.header
 import tachiyomi.presentation.core.util.plus
 import tachiyomi.source.local.isLocal
+import top.yukonga.miuix.kmp.basic.BasicComponent
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.Text
 
@@ -170,25 +167,18 @@ fun SourceOptionsDialog(
 ) {
     AlertDialog(
         title = source.visualName,
+        fullWidthContent = true,
         content = {
-            Column {
-                val textId = if (Pin.Pinned in source.pin) MR.strings.action_unpin else MR.strings.action_pin
-                Text(
-                    text = stringResource(textId),
-                    modifier = Modifier
-                        .clickable(onClick = onClickPin)
-                        .fillMaxWidth()
-                        .padding(vertical = 16.dp),
+            val textId = if (Pin.Pinned in source.pin) MR.strings.action_unpin else MR.strings.action_pin
+            BasicComponent(
+                title = stringResource(textId),
+                onClick = onClickPin,
+            )
+            if (!source.isLocal()) {
+                BasicComponent(
+                    title = stringResource(MR.strings.action_disable),
+                    onClick = onClickDisable,
                 )
-                if (!source.isLocal()) {
-                    Text(
-                        text = stringResource(MR.strings.action_disable),
-                        modifier = Modifier
-                            .clickable(onClick = onClickDisable)
-                            .fillMaxWidth()
-                            .padding(vertical = 16.dp),
-                    )
-                }
             }
         },
         onDismissRequest = onDismiss,

@@ -22,10 +22,10 @@ import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.MoreVert
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.SheetCard
+import tachiyomi.presentation.core.components.miuix.DropdownPreference
 import tachiyomi.presentation.core.components.miuix.IconButton
 import tachiyomi.presentation.core.i18n.stringResource
 import top.yukonga.miuix.kmp.basic.Icon
-import top.yukonga.miuix.kmp.preference.OverlayDropdownPreference
 
 object TabbedDialogPaddings {
     val Horizontal = 24.dp
@@ -52,7 +52,7 @@ fun TabbedDialog(
         Column {
             if (tabTitles.size > 1) {
                 SheetCard {
-                    OverlayDropdownPreference(
+                    DropdownPreference(
                         title = stringResource(MR.strings.label_settings),
                         items = tabTitles,
                         selectedIndex = pagerState.currentPage,

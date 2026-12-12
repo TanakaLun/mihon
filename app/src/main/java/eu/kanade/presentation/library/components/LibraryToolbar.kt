@@ -31,12 +31,14 @@ fun LibraryToolbar(
     searchQuery: String?,
     onSearchQueryChange: (String?) -> Unit,
     scrollBehavior: ScrollBehavior?,
+    bottomContent: @Composable () -> Unit,
 ) = when {
     selectedCount > 0 -> LibrarySelectionToolbar(
         selectedCount = selectedCount,
         onClickUnselectAll = onClickUnselectAll,
         onClickSelectAll = onClickSelectAll,
         onClickInvertSelection = onClickInvertSelection,
+        bottomContent = bottomContent,
     )
     else -> LibraryRegularToolbar(
         title = title,
@@ -48,6 +50,7 @@ fun LibraryToolbar(
         onClickGlobalUpdate = onClickGlobalUpdate,
         onClickOpenRandomManga = onClickOpenRandomManga,
         scrollBehavior = scrollBehavior,
+        bottomContent = bottomContent,
     )
 }
 
@@ -62,6 +65,7 @@ private fun LibraryRegularToolbar(
     onClickGlobalUpdate: () -> Unit,
     onClickOpenRandomManga: () -> Unit,
     scrollBehavior: ScrollBehavior?,
+    bottomContent: @Composable () -> Unit,
 ) {
     SearchToolbar(
         title = title.numberOfManga?.let { "${title.text} ($it)" } ?: title.text,
@@ -93,6 +97,7 @@ private fun LibraryRegularToolbar(
             )
         },
         scrollBehavior = scrollBehavior,
+        bottomContent = bottomContent,
     )
 }
 
@@ -102,6 +107,7 @@ private fun LibrarySelectionToolbar(
     onClickUnselectAll: () -> Unit,
     onClickSelectAll: () -> Unit,
     onClickInvertSelection: () -> Unit,
+    bottomContent: @Composable () -> Unit,
 ) {
     AppBar(
         title = null,
@@ -123,6 +129,7 @@ private fun LibrarySelectionToolbar(
             )
         },
         onCancelActionMode = onClickUnselectAll,
+        bottomContent = bottomContent,
     )
 }
 

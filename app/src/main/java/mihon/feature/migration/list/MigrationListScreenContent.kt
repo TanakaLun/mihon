@@ -323,7 +323,10 @@ private fun MigrationListItemAction(
 ) {
     var menuExpanded by rememberSaveable { mutableStateOf(false) }
     val closeMenu = { menuExpanded = false }
-    Box(modifier) {
+    Box(
+        modifier = modifier,
+        contentAlignment = Alignment.Center,
+    ) {
         when (result) {
             MigratingManga.SearchResult.Searching -> {
                 IconButton(onClick = onSkip) {
@@ -334,45 +337,47 @@ private fun MigrationListItemAction(
                 }
             }
             MigratingManga.SearchResult.NotFound, is MigratingManga.SearchResult.Success -> {
-                IconButton(onClick = { menuExpanded = true }) {
-                    Icon(
-                        imageVector = MaterialSymbols.Rounded.MoreVert,
-                        contentDescription = null,
-                    )
-                }
-                DropdownMenu(
-                    expanded = menuExpanded,
-                    onDismissRequest = closeMenu,
-                ) {
-                    DropdownMenuItem(
-                        text = { Text(stringResource(MR.strings.migrationListScreen_searchManuallyActionLabel)) },
-                        onClick = {
-                            closeMenu()
-                            onSearchManually()
-                        },
-                    )
-                    DropdownMenuItem(
-                        text = { Text(stringResource(MR.strings.migrationListScreen_skipActionLabel)) },
-                        onClick = {
-                            closeMenu()
-                            onSkip()
-                        },
-                    )
-                    if (result is MigratingManga.SearchResult.Success) {
+                Box {
+                    IconButton(onClick = { menuExpanded = true }) {
+                        Icon(
+                            imageVector = MaterialSymbols.Rounded.MoreVert,
+                            contentDescription = null,
+                        )
+                    }
+                    DropdownMenu(
+                        expanded = menuExpanded,
+                        onDismissRequest = closeMenu,
+                    ) {
                         DropdownMenuItem(
-                            text = { Text(stringResource(MR.strings.migrationListScreen_migrateNowActionLabel)) },
+                            text = stringResource(MR.strings.migrationListScreen_searchManuallyActionLabel),
                             onClick = {
                                 closeMenu()
-                                onMigrate()
+                                onSearchManually()
                             },
                         )
                         DropdownMenuItem(
-                            text = { Text(stringResource(MR.strings.migrationListScreen_copyNowActionLabel)) },
+                            text = stringResource(MR.strings.migrationListScreen_skipActionLabel),
                             onClick = {
                                 closeMenu()
-                                onCopy()
+                                onSkip()
                             },
                         )
+                        if (result is MigratingManga.SearchResult.Success) {
+                            DropdownMenuItem(
+                                text = stringResource(MR.strings.migrationListScreen_migrateNowActionLabel),
+                                onClick = {
+                                    closeMenu()
+                                    onMigrate()
+                                },
+                            )
+                            DropdownMenuItem(
+                                text = stringResource(MR.strings.migrationListScreen_copyNowActionLabel),
+                                onClick = {
+                                    closeMenu()
+                                    onCopy()
+                                },
+                            )
+                        }
                     }
                 }
             }

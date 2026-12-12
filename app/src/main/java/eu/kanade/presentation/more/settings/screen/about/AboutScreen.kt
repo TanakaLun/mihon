@@ -38,7 +38,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import eu.kanade.domain.ui.UiPreferences
-import eu.kanade.presentation.components.UpIcon
+import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.more.settings.screen.about.effect.BgEffectBackground
 import eu.kanade.tachiyomi.BuildConfig
 import eu.kanade.tachiyomi.R
@@ -70,7 +70,6 @@ import tachiyomi.presentation.core.components.miuix.IconButton
 import tachiyomi.presentation.core.i18n.stringResource
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.basic.TopAppBar
 import top.yukonga.miuix.kmp.blur.BlendColorEntry
 import top.yukonga.miuix.kmp.blur.BlurBlendMode
 import top.yukonga.miuix.kmp.blur.BlurDefaults
@@ -111,17 +110,14 @@ fun AboutScreen() {
 
     Scaffold(
         topBar = { scrollBehavior ->
-            TopAppBar(
+            AppBar(
                 title = stringResource(MR.strings.pref_category_about),
                 expandable = false,
-                color = if (collapsed) MiuixTheme.colorScheme.surface else Color.Transparent,
-                titleColor = MiuixTheme.colorScheme.onSurface.copy(alpha = titleAlpha),
+                backgroundColor = if (collapsed) MiuixTheme.colorScheme.surface else Color.Transparent,
+                titleAlpha = { titleAlpha },
+                backgroundAlpha = { if (collapsed) 1f else 0f },
                 scrollBehavior = scrollBehavior,
-                navigationIcon = {
-                    if (backVisibility) {
-                        IconButton(onClick = { navigator.pop() }) { UpIcon() }
-                    }
-                },
+                navigateUp = if (backVisibility) ({ navigator.pop() }) else null,
             )
         },
     ) { contentPadding ->

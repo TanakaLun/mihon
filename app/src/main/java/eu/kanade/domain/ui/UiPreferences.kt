@@ -15,6 +15,7 @@ import tachiyomi.core.common.preference.Preference
 import tachiyomi.core.common.preference.PreferenceStore
 import tachiyomi.core.common.preference.getEnum
 import tachiyomi.core.common.util.system.logcat
+import tachiyomi.presentation.core.theme.ThemeSurfaceStyle
 import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeFormatterBuilder
 import java.time.format.FormatStyle
@@ -40,6 +41,10 @@ class UiPreferences(
     val themeDarkAmoled: Preference<Boolean> = preferenceStore.getBoolean("pref_theme_dark_amoled_key", false)
 
     val themeColorMode: Preference<Int> = preferenceStore.getInt("pref_theme_color_mode", 0)
+    val themeSurfaceStyle: Preference<ThemeSurfaceStyle> = preferenceStore.getEnum(
+        "pref_theme_surface_style",
+        ThemeSurfaceStyle.NONE,
+    )
     val themeSeedIndex: Preference<Int> = preferenceStore.getInt("pref_theme_seed_index", 0)
     val themePaletteStyle: Preference<Int> = preferenceStore.getInt("pref_theme_palette_style", 0)
     val themeColorSpec: Preference<Int> = preferenceStore.getInt("pref_theme_color_spec", 0)
@@ -53,6 +58,17 @@ class UiPreferences(
     val tabletUiMode: Preference<TabletUiMode> = preferenceStore.getEnum("tablet_ui_mode", TabletUiMode.AUTOMATIC)
 
     val imagesInDescription: Preference<Boolean> = preferenceStore.getBoolean("pref_render_images_description", true)
+
+    fun setThemeColorMode(mode: Int) {
+        themeColorMode.set(mode)
+        themeMode.set(
+            when (mode) {
+                1, 4 -> ThemeMode.LIGHT
+                2, 5 -> ThemeMode.DARK
+                else -> ThemeMode.SYSTEM
+            },
+        )
+    }
 
     companion object {
         fun dateFormat(format: String, locale: Locale): DateTimeFormatter = when (format) {

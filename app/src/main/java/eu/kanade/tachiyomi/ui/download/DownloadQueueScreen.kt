@@ -19,7 +19,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.AppBarActions
-import eu.kanade.presentation.components.DropdownMenu
+import eu.kanade.presentation.components.AppBarDropdownAction
 import eu.kanade.presentation.components.DropdownMenuItem
 import eu.kanade.presentation.components.NestedMenuItem
 import eu.kanade.presentation.download.DownloadQueueList
@@ -84,56 +84,61 @@ fun DownloadQueueScreen() {
                 actions = {
                     if (downloadList.isNotEmpty()) {
                         var sortExpanded by remember { mutableStateOf(false) }
-                        val onDismissRequest = { sortExpanded = false }
-                        DropdownMenu(
+                        AppBarDropdownAction(
+                            title = stringResource(MR.strings.action_sort),
+                            icon = MaterialSymbols.AutoMirroredRounded.Sort,
                             expanded = sortExpanded,
-                            onDismissRequest = onDismissRequest,
-                        ) {
+                            onExpandedChange = { sortExpanded = it },
+                        ) { closeMenu ->
                             NestedMenuItem(
-                                text = { Text(text = stringResource(MR.strings.action_order_by_upload_date)) },
-                                children = { closeMenu ->
+                                text = stringResource(MR.strings.action_order_by_upload_date),
+                                children = { closeSubmenu ->
                                     DropdownMenuItem(
-                                        text = { Text(text = stringResource(MR.strings.action_newest)) },
+                                        text = stringResource(MR.strings.action_newest),
                                         onClick = {
                                             viewModel.reorderQueue(
                                                 { it.chapter.dateUpload },
                                                 true,
                                             )
+                                            closeSubmenu()
                                             closeMenu()
                                         },
                                     )
                                     DropdownMenuItem(
-                                        text = { Text(text = stringResource(MR.strings.action_oldest)) },
+                                        text = stringResource(MR.strings.action_oldest),
                                         onClick = {
                                             viewModel.reorderQueue(
                                                 { it.chapter.dateUpload },
                                                 false,
                                             )
+                                            closeSubmenu()
                                             closeMenu()
                                         },
                                     )
                                 },
                             )
                             NestedMenuItem(
-                                text = { Text(text = stringResource(MR.strings.action_order_by_chapter_number)) },
-                                children = { closeMenu ->
+                                text = stringResource(MR.strings.action_order_by_chapter_number),
+                                children = { closeSubmenu ->
                                     DropdownMenuItem(
-                                        text = { Text(text = stringResource(MR.strings.action_asc)) },
+                                        text = stringResource(MR.strings.action_asc),
                                         onClick = {
                                             viewModel.reorderQueue(
                                                 { it.chapter.chapterNumber },
                                                 false,
                                             )
+                                            closeSubmenu()
                                             closeMenu()
                                         },
                                     )
                                     DropdownMenuItem(
-                                        text = { Text(text = stringResource(MR.strings.action_desc)) },
+                                        text = stringResource(MR.strings.action_desc),
                                         onClick = {
                                             viewModel.reorderQueue(
                                                 { it.chapter.chapterNumber },
                                                 true,
                                             )
+                                            closeSubmenu()
                                             closeMenu()
                                         },
                                     )
@@ -143,11 +148,6 @@ fun DownloadQueueScreen() {
 
                         AppBarActions(
                             listOf(
-                                AppBar.Action(
-                                    title = stringResource(MR.strings.action_sort),
-                                    icon = MaterialSymbols.AutoMirroredRounded.Sort,
-                                    onClick = { sortExpanded = true },
-                                ),
                                 AppBar.OverflowAction(
                                     title = stringResource(MR.strings.action_cancel_all),
                                     onClick = { viewModel.clearQueue() },

@@ -10,6 +10,7 @@ import androidx.compose.ui.platform.LocalContext
 import mihon.app.di.appGraph
 import tachiyomi.presentation.core.theme.LocalIsDarkTheme
 import tachiyomi.presentation.core.theme.LocalIsDynamicColor
+import tachiyomi.presentation.core.theme.LocalThemeSurfaceStyle
 import tachiyomi.presentation.core.theme.MihonTheme
 import tachiyomi.presentation.core.theme.toAppTypography
 import tachiyomi.presentation.core.util.collectAsState
@@ -46,14 +47,17 @@ fun TachiyomiTheme(
     val storedPaletteStyle by uiPreferences.themePaletteStyle.collectAsState()
     val storedColorSpec by uiPreferences.themeColorSpec.collectAsState()
     val storedAmoled by uiPreferences.themeDarkAmoled.collectAsState()
-    BaseTachiyomiTheme(
-        colorMode = colorMode ?: storedColorMode,
-        seedIndex = seedIndex ?: storedSeedIndex,
-        paletteStyle = paletteStyle ?: storedPaletteStyle,
-        colorSpec = colorSpec ?: storedColorSpec,
-        amoled = storedAmoled,
-        content = content,
-    )
+    val surfaceStyle by uiPreferences.themeSurfaceStyle.collectAsState()
+    CompositionLocalProvider(LocalThemeSurfaceStyle provides surfaceStyle) {
+        BaseTachiyomiTheme(
+            colorMode = colorMode ?: storedColorMode,
+            seedIndex = seedIndex ?: storedSeedIndex,
+            paletteStyle = paletteStyle ?: storedPaletteStyle,
+            colorSpec = colorSpec ?: storedColorSpec,
+            amoled = storedAmoled,
+            content = content,
+        )
+    }
 }
 
 @Composable

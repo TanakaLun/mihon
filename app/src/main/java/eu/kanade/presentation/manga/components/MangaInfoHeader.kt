@@ -286,40 +286,16 @@ fun ExpandableMangaDescription(
                     .animateContentSize(animationSpec = spring())
                     .fillMaxWidth(),
             ) {
-                var showMenu by remember { mutableStateOf(false) }
-                var tagSelected by remember { mutableStateOf("") }
-                DropdownMenu(
-                    expanded = showMenu,
-                    onDismissRequest = { showMenu = false },
-                ) {
-                    DropdownMenuItem(
-                        text = { Text(text = stringResource(MR.strings.action_search)) },
-                        onClick = {
-                            onTagSearch(tagSelected)
-                            showMenu = false
-                        },
-                    )
-                    DropdownMenuItem(
-                        text = { Text(text = stringResource(MR.strings.action_copy_to_clipboard)) },
-                        onClick = {
-                            onCopyTagToClipboard(tagSelected)
-                            showMenu = false
-                        },
-                    )
-                }
                 if (expanded) {
                     FlowRow(
                         modifier = Modifier.padding(horizontal = 16.dp),
                         horizontalArrangement = Arrangement.spacedBy(MihonTheme.padding.extraSmall),
                     ) {
-                        tags.forEach {
-                            TagsChip(
-                                modifier = DefaultTagChipModifier,
-                                text = it,
-                                onClick = {
-                                    tagSelected = it
-                                    showMenu = true
-                                },
+                        tags.forEach { tag ->
+                            TagChipWithMenu(
+                                tag = tag,
+                                onTagSearch = onTagSearch,
+                                onCopyTagToClipboard = onCopyTagToClipboard,
                             )
                         }
                     }
@@ -328,14 +304,11 @@ fun ExpandableMangaDescription(
                         contentPadding = PaddingValues(horizontal = MihonTheme.padding.medium),
                         horizontalArrangement = Arrangement.spacedBy(MihonTheme.padding.extraSmall),
                     ) {
-                        items(items = tags) {
-                            TagsChip(
-                                modifier = DefaultTagChipModifier,
-                                text = it,
-                                onClick = {
-                                    tagSelected = it
-                                    showMenu = true
-                                },
+                        items(items = tags) { tag ->
+                            TagChipWithMenu(
+                                tag = tag,
+                                onTagSearch = onTagSearch,
+                                onCopyTagToClipboard = onCopyTagToClipboard,
                             )
                         }
                     }
@@ -714,6 +687,41 @@ private fun MangaSummary(
 }
 
 private val DefaultTagChipModifier = Modifier.padding(vertical = 4.dp)
+
+@Composable
+private fun TagChipWithMenu(
+    tag: String,
+    onTagSearch: (String) -> Unit,
+    onCopyTagToClipboard: (String) -> Unit,
+) {
+    var showMenu by remember { mutableStateOf(false) }
+    Box {
+        TagsChip(
+            modifier = DefaultTagChipModifier,
+            text = tag,
+            onClick = { showMenu = true },
+        )
+        DropdownMenu(
+            expanded = showMenu,
+            onDismissRequest = { showMenu = false },
+        ) {
+            DropdownMenuItem(
+                text = stringResource(MR.strings.action_search),
+                onClick = {
+                    onTagSearch(tag)
+                    showMenu = false
+                },
+            )
+            DropdownMenuItem(
+                text = stringResource(MR.strings.action_copy_to_clipboard),
+                onClick = {
+                    onCopyTagToClipboard(tag)
+                    showMenu = false
+                },
+            )
+        }
+    }
+}
 
 @Composable
 private fun TagsChip(

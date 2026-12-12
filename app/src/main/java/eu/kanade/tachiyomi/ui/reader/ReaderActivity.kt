@@ -133,8 +133,8 @@ import tachiyomi.presentation.core.components.miuix.CircularProgressIndicator
 import tachiyomi.presentation.core.screens.LoadingScreen
 import tachiyomi.presentation.core.util.collectAsState
 import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.utils.MiuixPopupUtils.Companion.MiuixPopupHost
 import kotlin.time.Duration.Companion.seconds
+import top.yukonga.miuix.kmp.basic.Scaffold as MiuixScaffold
 
 class ReaderActivity : BaseActivity() {
 
@@ -210,172 +210,174 @@ class ReaderActivity : BaseActivity() {
         super.onCreate(savedInstanceState)
 
         setComposeContent {
-            MiuixPopupHost()
-            val state by viewModel.state.collectAsState()
-            val general by settingsViewModel.general.collectAsState()
-            val showPageNumber by readerPreferences.showPageNumber.collectAsState()
-            val flashOnPageChange by readerPreferences.flashOnPageChange.collectAsState()
-            val colorOverlayEnabled by readerPreferences.colorFilter.collectAsState()
-            val colorOverlay by readerPreferences.colorFilterValue.collectAsState()
-            val colorOverlayMode by readerPreferences.colorFilterMode.collectAsState()
-            val brightness by settingsViewModel.brightness.collectAsState()
-            var pageToSave by remember { mutableStateOf<ReaderPage?>(null) }
-            val requestStoragePermission =
-                rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-                    val page = pageToSave ?: return@rememberLauncherForActivityResult
-                    pageToSave = null
-                    if (granted) {
-                        viewModel.saveImage(page)
-                    } else {
-                        toast(MR.strings.missing_storage_permission)
-                    }
-                }
-            val navigation = settingsViewModel.navigation.collectAsState().value
-
-            val backgroundColor = remember(general.theme) { Color(baseContext.readerBackgroundColor(general.theme)) }
-            val colorOverlayBlendMode = remember(colorOverlayMode) {
-                ReaderPreferences.ColorFilterMode.getOrNull(colorOverlayMode)?.second
-            }
-
-            LaunchedEffect(brightness) { setWindowBrightness(brightness) }
-
-            val forceNavigationOverlay = remember { settingsViewModel.takeNavigationOverlayForNewUser() }
-            LaunchedEffect(navigation) {
-                if (navigation == null) return@LaunchedEffect
-                val showOnStart = forceNavigationOverlay || settingsViewModel.general.value.navigationOverlayOnStart
-                navigationOverlayState.setNavigation(navigation, showOnStart)
-            }
-
-            val focusRequester = remember { FocusRequester() }
-            LaunchedEffect(Unit) { focusRequester.requestFocus() }
-
-            val keyViewer by viewerFlow.collectAsState()
-            // Ends an ease in progress with its viewer, which is gone once replaced
-            val keyScope = key(keyViewer) { rememberCoroutineScope() }
-            val keyEasing = remember(keyViewer) { keyViewer?.let(::ViewerEasing) }
-
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(backgroundColor)
-                    .onPreviewKeyEvent { onKeyEvent(it, keyEasing, keyScope) }
-                    .focusRequester(focusRequester)
-                    .focusable()
-                    .pointerInput(Unit) {
-                        awaitEachGesture {
-                            val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-                            navigationOverlayState.hide()
-                            if (!isAutoScrolling) return@awaitEachGesture
-                            isAutoScrolling = false
-                            // A touch that stops auto scrolling does only that, not also turn a page or open the menu
-                            down.consume()
-                            do {
-                                val event = awaitPointerEvent(PointerEventPass.Initial)
-                                event.changes.forEach { it.consume() }
-                            } while (event.changes.any { it.pressed })
+            ReaderPopupHostScaffold {
+                val state by viewModel.state.collectAsState()
+                val general by settingsViewModel.general.collectAsState()
+                val showPageNumber by readerPreferences.showPageNumber.collectAsState()
+                val flashOnPageChange by readerPreferences.flashOnPageChange.collectAsState()
+                val colorOverlayEnabled by readerPreferences.colorFilter.collectAsState()
+                val colorOverlay by readerPreferences.colorFilterValue.collectAsState()
+                val colorOverlayMode by readerPreferences.colorFilterMode.collectAsState()
+                val brightness by settingsViewModel.brightness.collectAsState()
+                var pageToSave by remember { mutableStateOf<ReaderPage?>(null) }
+                val requestStoragePermission =
+                    rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+                        val page = pageToSave ?: return@rememberLauncherForActivityResult
+                        pageToSave = null
+                        if (granted) {
+                            viewModel.saveImage(page)
+                        } else {
+                            toast(MR.strings.missing_storage_permission)
                         }
                     }
-                    .then(if (general.keepScreenOn || isAutoScrolling) Modifier.keepScreenOn() else Modifier),
-            ) {
-                ReaderViewer()
+                val navigation = settingsViewModel.navigation.collectAsState().value
 
-                if (isAutoScrolling) {
-                    AutoScroll()
+                val backgroundColor =
+                    remember(general.theme) { Color(baseContext.readerBackgroundColor(general.theme)) }
+                val colorOverlayBlendMode = remember(colorOverlayMode) {
+                    ReaderPreferences.ColorFilterMode.getOrNull(colorOverlayMode)?.second
                 }
 
-                if (isLoadingViewer) {
-                    LoadingScreen()
-                    return@Box
+                LaunchedEffect(brightness) { setWindowBrightness(brightness) }
+
+                val forceNavigationOverlay = remember { settingsViewModel.takeNavigationOverlayForNewUser() }
+                LaunchedEffect(navigation) {
+                    if (navigation == null) return@LaunchedEffect
+                    val showOnStart = forceNavigationOverlay || settingsViewModel.general.value.navigationOverlayOnStart
+                    navigationOverlayState.setNavigation(navigation, showOnStart)
                 }
 
-                ReaderContentOverlay(
-                    brightness = brightness,
-                    color = colorOverlay.takeIf { colorOverlayEnabled },
-                    colorBlendMode = colorOverlayBlendMode,
-                )
+                val focusRequester = remember { FocusRequester() }
+                LaunchedEffect(Unit) { focusRequester.requestFocus() }
 
-                if (!state.menuVisible && showPageNumber) {
-                    ReaderPageIndicator(
-                        currentPage = state.currentPage,
-                        totalPages = state.totalPages,
-                        modifier = Modifier
-                            .align(Alignment.BottomCenter)
-                            .navigationBarsPadding(),
+                val keyViewer by viewerFlow.collectAsState()
+                // Ends an ease in progress with its viewer, which is gone once replaced
+                val keyScope = key(keyViewer) { rememberCoroutineScope() }
+                val keyEasing = remember(keyViewer) { keyViewer?.let(::ViewerEasing) }
+
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(backgroundColor)
+                        .onPreviewKeyEvent { onKeyEvent(it, keyEasing, keyScope) }
+                        .focusRequester(focusRequester)
+                        .focusable()
+                        .pointerInput(Unit) {
+                            awaitEachGesture {
+                                val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                                navigationOverlayState.hide()
+                                if (!isAutoScrolling) return@awaitEachGesture
+                                isAutoScrolling = false
+                                // A touch that stops auto scrolling does only that, not also turn a page or open the menu
+                                down.consume()
+                                do {
+                                    val event = awaitPointerEvent(PointerEventPass.Initial)
+                                    event.changes.forEach { it.consume() }
+                                } while (event.changes.any { it.pressed })
+                            }
+                        }
+                        .then(if (general.keepScreenOn || isAutoScrolling) Modifier.keepScreenOn() else Modifier),
+                ) {
+                    ReaderViewer()
+
+                    if (isAutoScrolling) {
+                        AutoScroll()
+                    }
+
+                    if (isLoadingViewer) {
+                        LoadingScreen()
+                        return@Box
+                    }
+
+                    ReaderContentOverlay(
+                        brightness = brightness,
+                        color = colorOverlay.takeIf { colorOverlayEnabled },
+                        colorBlendMode = colorOverlayBlendMode,
+                    )
+
+                    if (!state.menuVisible && showPageNumber) {
+                        ReaderPageIndicator(
+                            currentPage = state.currentPage,
+                            totalPages = state.totalPages,
+                            modifier = Modifier
+                                .align(Alignment.BottomCenter)
+                                .navigationBarsPadding(),
+                        )
+                    }
+
+                    if (flashOnPageChange) {
+                        DisplayRefreshHost(hostState = displayRefreshHost)
+                    }
+
+                    ReaderNavigationOverlay(state = navigationOverlayState)
+
+                    AppBars(state = state)
+                }
+
+                if (state.isLoadingAdjacentChapter) {
+                    AlertDialog(
+                        onDismissRequest = {},
+                        content = {
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                CircularProgressIndicator()
+                                Text(stringResource(MR.strings.loading))
+                            }
+                        },
                     )
                 }
 
-                if (flashOnPageChange) {
-                    DisplayRefreshHost(hostState = displayRefreshHost)
-                }
-
-                ReaderNavigationOverlay(state = navigationOverlayState)
-
-                AppBars(state = state)
-            }
-
-            if (state.isLoadingAdjacentChapter) {
-                AlertDialog(
-                    onDismissRequest = {},
-                    content = {
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(16.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            CircularProgressIndicator()
-                            Text(stringResource(MR.strings.loading))
-                        }
-                    },
-                )
-            }
-
-            val onDismissRequest = viewModel::closeDialog
-            when (val dialog = state.dialog) {
-                is ReaderViewModel.Dialog.Settings -> {
-                    ReaderSettingsDialog(
-                        onDismissRequest = onDismissRequest,
-                        onShowMenus = { setMenuVisibility(true) },
-                        onHideMenus = { setMenuVisibility(false) },
-                        viewModel = settingsViewModel,
-                    )
-                }
-                is ReaderViewModel.Dialog.ReadingModeSelect -> {
-                    ReadingModeSelectDialog(
-                        onDismissRequest = onDismissRequest,
-                        viewModel = settingsViewModel,
-                        onChange = { stringRes ->
-                            menuToggleToast?.cancel()
-                            if (!readerPreferences.showReadingMode.get()) {
+                val onDismissRequest = viewModel::closeDialog
+                when (val dialog = state.dialog) {
+                    is ReaderViewModel.Dialog.Settings -> {
+                        ReaderSettingsDialog(
+                            onDismissRequest = onDismissRequest,
+                            onShowMenus = { setMenuVisibility(true) },
+                            onHideMenus = { setMenuVisibility(false) },
+                            viewModel = settingsViewModel,
+                        )
+                    }
+                    is ReaderViewModel.Dialog.ReadingModeSelect -> {
+                        ReadingModeSelectDialog(
+                            onDismissRequest = onDismissRequest,
+                            viewModel = settingsViewModel,
+                            onChange = { stringRes ->
+                                menuToggleToast?.cancel()
+                                if (!readerPreferences.showReadingMode.get()) {
+                                    menuToggleToast = toast(stringRes)
+                                }
+                            },
+                        )
+                    }
+                    is ReaderViewModel.Dialog.OrientationModeSelect -> {
+                        OrientationSelectDialog(
+                            onDismissRequest = onDismissRequest,
+                            viewModel = settingsViewModel,
+                            onChange = { stringRes ->
+                                menuToggleToast?.cancel()
                                 menuToggleToast = toast(stringRes)
-                            }
-                        },
-                    )
+                            },
+                        )
+                    }
+                    is ReaderViewModel.Dialog.PageActions -> {
+                        ReaderPageActionsDialog(
+                            onDismissRequest = onDismissRequest,
+                            onSetAsCover = viewModel::setAsCover,
+                            onShare = viewModel::shareImage,
+                            onSave = {
+                                if (hasLegacyStoragePermission()) {
+                                    viewModel.saveImage(dialog.page)
+                                } else {
+                                    pageToSave = dialog.page
+                                    requestStoragePermission.launch(LEGACY_STORAGE_PERMISSION)
+                                }
+                            },
+                        )
+                    }
+                    null -> {}
                 }
-                is ReaderViewModel.Dialog.OrientationModeSelect -> {
-                    OrientationSelectDialog(
-                        onDismissRequest = onDismissRequest,
-                        viewModel = settingsViewModel,
-                        onChange = { stringRes ->
-                            menuToggleToast?.cancel()
-                            menuToggleToast = toast(stringRes)
-                        },
-                    )
-                }
-                is ReaderViewModel.Dialog.PageActions -> {
-                    ReaderPageActionsDialog(
-                        onDismissRequest = onDismissRequest,
-                        onSetAsCover = viewModel::setAsCover,
-                        onShare = viewModel::shareImage,
-                        onSave = {
-                            if (hasLegacyStoragePermission()) {
-                                viewModel.saveImage(dialog.page)
-                            } else {
-                                pageToSave = dialog.page
-                                requestStoragePermission.launch(LEGACY_STORAGE_PERMISSION)
-                            }
-                        },
-                    )
-                }
-                null -> {}
             }
         }
 
@@ -1029,6 +1031,14 @@ class ReaderActivity : BaseActivity() {
         }
         window.attributes = window.attributes.apply { screenBrightness = readerBrightness }
     }
+}
+
+@Composable
+private fun ReaderPopupHostScaffold(content: @Composable () -> Unit) {
+    MiuixScaffold(
+        containerColor = Color.Transparent,
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+    ) { content() }
 }
 
 private fun viewerColorFilter(grayscale: Boolean, invertedColors: Boolean): ColorFilter? {

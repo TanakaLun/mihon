@@ -3,7 +3,6 @@ package eu.kanade.presentation.more.onboarding
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -19,12 +18,10 @@ import eu.kanade.tachiyomi.util.system.launchOrToast
 import kotlinx.coroutines.flow.collectLatest
 import mihon.app.di.appGraph
 import tachiyomi.i18n.MR
-import tachiyomi.presentation.core.components.material.Button
-import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
-import tachiyomi.presentation.core.theme.MihonTheme
-import top.yukonga.miuix.kmp.basic.HorizontalDivider
-import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.basic.BasicComponent
+import top.yukonga.miuix.kmp.basic.Card
+import top.yukonga.miuix.kmp.preference.ArrowPreference
 
 internal class StorageStep : OnboardingStep {
 
@@ -42,35 +39,30 @@ internal class StorageStep : OnboardingStep {
         val pickStorageLocation = SettingsDataScreen.storageLocationPicker(storagePref)
 
         Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(MihonTheme.padding.small),
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(
-                stringResource(
-                    MR.strings.onboarding_storage_info,
-                    stringResource(MR.strings.app_name),
-                    SettingsDataScreen.storageLocationText(storagePref),
-                ),
-            )
-
-            Button(
-                modifier = Modifier.fillMaxWidth(),
-                onClick = { pickStorageLocation.launchOrToast(context, null) },
-            ) {
-                Text(stringResource(MR.strings.onboarding_storage_action_select))
+            Card(modifier = Modifier.fillMaxWidth()) {
+                BasicComponent(
+                    title = stringResource(
+                        MR.strings.onboarding_storage_description,
+                        stringResource(MR.strings.app_name),
+                    ),
+                )
             }
-
-            HorizontalDivider(
-                modifier = Modifier.padding(vertical = 8.dp),
-                color = MihonTheme.colorScheme.onPrimaryContainer,
-            )
-
-            Text(stringResource(MR.strings.onboarding_storage_help_info, stringResource(MR.strings.app_name)))
-            Button(
-                modifier = Modifier.fillMaxWidth(),
-                onClick = { handler.openUri(SettingsDataScreen.HELP_URL) },
-            ) {
-                Text(stringResource(MR.strings.onboarding_storage_help_action))
+            Card(modifier = Modifier.fillMaxWidth()) {
+                ArrowPreference(
+                    title = stringResource(MR.strings.onboarding_storage_action_select),
+                    summary = SettingsDataScreen.storageLocationText(storagePref),
+                    onClick = { pickStorageLocation.launchOrToast(context, null) },
+                )
+            }
+            Card(modifier = Modifier.fillMaxWidth()) {
+                ArrowPreference(
+                    title = stringResource(MR.strings.onboarding_storage_help_action),
+                    summary = stringResource(MR.strings.onboarding_storage_help_info),
+                    onClick = { handler.openUri(SettingsDataScreen.HELP_URL) },
+                )
             }
         }
 

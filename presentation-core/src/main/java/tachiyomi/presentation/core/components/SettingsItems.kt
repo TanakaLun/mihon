@@ -48,6 +48,7 @@ import tachiyomi.core.common.preference.TriState
 import tachiyomi.core.common.preference.toggle
 import tachiyomi.presentation.core.components.material.Slider
 import tachiyomi.presentation.core.components.material.padding
+import tachiyomi.presentation.core.components.miuix.DropdownPreference
 import tachiyomi.presentation.core.components.miuix.OutlinedTextField
 import tachiyomi.presentation.core.components.miuix.TriStateCheckboxPreference
 import tachiyomi.presentation.core.i18n.stringResource
@@ -60,10 +61,8 @@ import tachiyomi.presentation.core.util.secondaryItemAlpha
 import top.yukonga.miuix.kmp.basic.BasicComponent
 import top.yukonga.miuix.kmp.basic.BasicComponentDefaults
 import top.yukonga.miuix.kmp.basic.Icon
-import top.yukonga.miuix.kmp.basic.ListPopupColumn
 import top.yukonga.miuix.kmp.basic.Surface
 import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.overlay.OverlayListPopup
 import top.yukonga.miuix.kmp.preference.CheckboxLocation
 import top.yukonga.miuix.kmp.preference.CheckboxPreference
 import top.yukonga.miuix.kmp.preference.RadioButtonPreference
@@ -279,35 +278,13 @@ fun SelectItem(
     selectedIndex: Int,
     onSelect: (Int) -> Unit,
 ) {
-    var expanded by remember { mutableStateOf(false) }
-
-    Box {
-        BasicComponent(
-            title = label,
-            summary = options.getOrNull(selectedIndex)?.toString().orEmpty(),
-            insideMargin = SettingsItemsPaddings.Item,
-            onClick = { expanded = true },
-        )
-
-        OverlayListPopup(
-            show = expanded,
-            onDismissRequest = { expanded = false },
-            minWidth = 196.dp,
-            maxHeight = 320.dp,
-        ) {
-            ListPopupColumn {
-                options.forEachIndexed { index, text ->
-                    BasicComponent(
-                        title = text.toString(),
-                        onClick = {
-                            onSelect(index)
-                            expanded = false
-                        },
-                    )
-                }
-            }
-        }
-    }
+    DropdownPreference(
+        items = options.map { it.toString() },
+        selectedIndex = selectedIndex,
+        title = label,
+        insideMargin = SettingsItemsPaddings.Item,
+        onSelectedIndexChange = onSelect,
+    )
 }
 
 @Composable

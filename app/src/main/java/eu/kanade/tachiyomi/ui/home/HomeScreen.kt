@@ -8,13 +8,21 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -23,6 +31,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -62,6 +71,11 @@ import mihon.presentation.core.util.isTabletUi
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.LocalNavigationBarPadding
+import tachiyomi.presentation.core.theme.LocalThemeSurfaceStyle
+import tachiyomi.presentation.core.theme.SurfaceBar
+import tachiyomi.presentation.core.theme.ThemeSurfaceStyle
+import tachiyomi.presentation.core.theme.rememberSurfaceBackdrop
 import top.yukonga.miuix.kmp.basic.Badge
 import top.yukonga.miuix.kmp.basic.NavigationBar
 import top.yukonga.miuix.kmp.basic.NavigationBarDisplayMode
@@ -72,8 +86,15 @@ import top.yukonga.miuix.kmp.basic.NavigationRailValue
 import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.rememberNavigationRailState
+import top.yukonga.miuix.kmp.blur.layerBackdrop
+import top.yukonga.miuix.kmp.glass.GlassNavigationBar
+import top.yukonga.miuix.kmp.glass.GlassNavigationItem
+import top.yukonga.miuix.kmp.glass.GlassNavigationRail
+import top.yukonga.miuix.kmp.glass.GlassNavigationRailDefaults
+import top.yukonga.miuix.kmp.glass.rememberGlassNavigationRailState
 import top.yukonga.miuix.kmp.nav.core.NavKey
 import top.yukonga.miuix.kmp.nav.transition.NavTransitions
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Serializable
 sealed interface TopLevelRoute : NavKey {
@@ -146,14 +167,24 @@ fun HomeScreen() {
 
     val scope = rememberCoroutineScope()
     val pagerState = rememberPagerState(pageCount = { TABS.size })
-    val currentPage = pagerState.currentPage
-    val currentTab = TABS[currentPage]
+    val selectedPage = pagerState.targetPage
+    val glassStyle = LocalThemeSurfaceStyle.current == ThemeSurfaceStyle.GLASS
+    val glassRailState = rememberGlassNavigationRailState(initialExpanded = wideRail)
+    LaunchedEffect(wideRail) {
+        glassRailState.expanded = wideRail
+    }
 
     fun selectPage(index: Int, reselect: Boolean) {
         val tab = TABS[index]
-        if (pagerState.currentPage != index) {
-            scope.launch { pagerState.animateScrollToPage(index) }
-        } else if (reselect) {
+        if (pagerState.targetPage != index) {
+            scope.launch {
+                if (tabletUi && glassStyle && glassRailState.expanded) {
+                    pagerState.scrollToPage(index)
+                } else {
+                    pagerState.animateScrollToPage(index)
+                }
+            }
+        } else if (reselect && !pagerState.isScrollInProgress) {
             resultEventBus.sendResult(resultKey = tab.reselectEventKey, result = Unit)
         }
     }
@@ -162,53 +193,119 @@ fun HomeScreen() {
         bottomBarVisible = tabletUi || it.visible
     }
 
-    if (tabletUi) {
+    val navigationBackdrop = rememberSurfaceBackdrop()
+    val navigationColor = if (navigationBackdrop != null) Color.Transparent else MiuixTheme.colorScheme.surface
+    val backdropModifier = if (navigationBackdrop != null) Modifier.layerBackdrop(navigationBackdrop) else Modifier
+    val glassItems = if (glassStyle) {
+        TABS.map { tab ->
+            GlassNavigationItem(icon = tab.options().icon, label = tab.options().title, badge = tabBadge(tab))
+        }
+    } else {
+        emptyList()
+    }
+
+    if (tabletUi && glassStyle) {
+        val railProgress = glassRailState.progress
+        val contentStart = (
+            GlassNavigationRailDefaults.Margin +
+                GlassNavigationRailDefaults.ExpandedWidth
+            ) * railProgress
+        val contentTop = (
+            GlassNavigationRailDefaults.CollapsedTop +
+                GlassNavigationRailDefaults.CollapsedHeight + 4.dp
+            ) * (1f - railProgress)
+        Box(Modifier.fillMaxSize()) {
+            Box(Modifier.fillMaxSize().then(backdropModifier)) {
+                TabDisplay(
+                    pagerState = pagerState,
+                    modifier = Modifier.padding(start = contentStart, top = contentTop),
+                )
+            }
+            GlassNavigationRail(
+                items = glassItems,
+                selectedIndex = selectedPage,
+                onSelect = { selectPage(it, reselect = true) },
+                backdrop = navigationBackdrop,
+                state = glassRailState,
+            )
+        }
+    } else if (tabletUi) {
         Row(modifier = Modifier.fillMaxSize()) {
-            NavigationRail(state = railState) {
-                TABS.forEachIndexed { index, tab ->
-                    NavigationRailItem(
-                        selected = currentPage == index,
-                        onClick = { selectPage(index, reselect = true) },
-                        icon = tab.options().icon,
-                        label = tab.options().title,
-                        badge = tabBadge(tab),
-                    )
+            SurfaceBar(backdrop = navigationBackdrop) {
+                NavigationRail(state = railState, color = navigationColor) {
+                    TABS.forEachIndexed { index, tab ->
+                        NavigationRailItem(
+                            selected = selectedPage == index,
+                            onClick = { selectPage(index, reselect = true) },
+                            icon = tab.options().icon,
+                            label = tab.options().title,
+                            badge = tabBadge(tab),
+                        )
+                    }
                 }
             }
-            TabDisplay(
-                pagerState = pagerState,
-                modifier = Modifier.weight(1f),
-            )
+            Box(Modifier.weight(1f).then(backdropModifier)) {
+                TabDisplay(pagerState = pagerState)
+            }
         }
     } else {
         Scaffold(
             modifier = Modifier.fillMaxSize(),
+            // Each page handles its own top bar and horizontal safe area.
+            contentWindowInsets = WindowInsets.systemBars.union(WindowInsets.displayCutout)
+                .only(WindowInsetsSides.Bottom),
             bottomBar = {
                 AnimatedVisibility(
                     visible = bottomBarVisible,
                     enter = fadeIn() + expandVertically(),
                     exit = fadeOut() + shrinkVertically(),
                 ) {
-                    NavigationBar(mode = NavigationBarDisplayMode.IconWithSelectedLabel) {
-                        TABS.forEachIndexed { index, tab ->
-                            NavigationBarItem(
-                                selected = currentPage == index,
-                                onClick = { selectPage(index, reselect = true) },
-                                icon = tab.options().icon,
-                                label = tab.options().title,
-                                badge = tabBadge(tab),
-                            )
+                    if (glassStyle) {
+                        GlassNavigationBar(
+                            items = glassItems,
+                            selectedIndex = selectedPage,
+                            onSelect = { selectPage(it, reselect = true) },
+                            backdrop = navigationBackdrop,
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp),
+                        )
+                    } else {
+                        SurfaceBar(backdrop = navigationBackdrop) {
+                            NavigationBar(
+                                mode = NavigationBarDisplayMode.IconWithSelectedLabel,
+                                color = navigationColor,
+                            ) {
+                                TABS.forEachIndexed { index, tab ->
+                                    NavigationBarItem(
+                                        selected = selectedPage == index,
+                                        onClick = { selectPage(index, reselect = true) },
+                                        icon = tab.options().icon,
+                                        label = tab.options().title,
+                                        badge = tabBadge(tab),
+                                    )
+                                }
+                            }
                         }
                     }
                 }
             },
         ) { contentPadding ->
-            TabDisplay(
-                pagerState = pagerState,
-                modifier = Modifier
-                    .padding(contentPadding)
-                    .consumeWindowInsets(contentPadding),
-            )
+            Box(Modifier.fillMaxSize().then(backdropModifier)) {
+                if (navigationBackdrop == null && !glassStyle) {
+                    TabDisplay(
+                        pagerState = pagerState,
+                        modifier = Modifier.padding(contentPadding).consumeWindowInsets(contentPadding),
+                    )
+                } else {
+                    CompositionLocalProvider(
+                        LocalNavigationBarPadding provides contentPadding.calculateBottomPadding(),
+                    ) {
+                        TabDisplay(
+                            pagerState = pagerState,
+                            modifier = Modifier.consumeWindowInsets(contentPadding),
+                        )
+                    }
+                }
+            }
         }
     }
 
@@ -227,7 +324,7 @@ fun HomeScreen() {
             is TabEvent.More -> TopLevelRoute.More
         }
         val index = TABS.indexOf(tab)
-        if (index >= 0) scope.launch { pagerState.animateScrollToPage(index) }
+        if (index >= 0) selectPage(index, reselect = false)
 
         if (it is TabEvent.Library && it.mangaIdToOpen != null) {
             navigator.push(MangaRoute(it.mangaIdToOpen))

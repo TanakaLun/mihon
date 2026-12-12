@@ -336,11 +336,11 @@ fun LibraryBottomActionMenu(
                             onDismissRequest = { overflowMenuOpen = false },
                         ) {
                             DropdownMenuItem(
-                                text = { Text(stringResource(MR.strings.migrate)) },
+                                text = stringResource(MR.strings.migrate),
                                 onClick = onMigrateClicked,
                             )
                             DropdownMenuItem(
-                                text = { Text(stringResource(MR.strings.action_delete)) },
+                                text = stringResource(MR.strings.action_delete),
                                 onClick = onDeleteClicked,
                             )
                         }

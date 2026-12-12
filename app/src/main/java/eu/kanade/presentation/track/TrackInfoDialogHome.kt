@@ -343,14 +343,14 @@ private fun TrackInfoItemMenu(
             onDismissRequest = { expanded = false },
         ) {
             DropdownMenuItem(
-                text = { Text(stringResource(MR.strings.action_open_in_browser)) },
+                text = stringResource(MR.strings.action_open_in_browser),
                 onClick = {
                     onOpenInBrowser()
                     expanded = false
                 },
             )
             DropdownMenuItem(
-                text = { Text(stringResource(MR.strings.action_copy_link)) },
+                text = stringResource(MR.strings.action_copy_link),
                 onClick = {
                     onCopyLink()
                     expanded = false
@@ -358,17 +358,13 @@ private fun TrackInfoItemMenu(
             )
             if (onTogglePrivate != null) {
                 DropdownMenuItem(
-                    text = {
-                        Text(
-                            stringResource(
-                                if (private) {
-                                    MR.strings.action_toggle_private_off
-                                } else {
-                                    MR.strings.action_toggle_private_on
-                                },
-                            ),
-                        )
-                    },
+                    text = stringResource(
+                        if (private) {
+                            MR.strings.action_toggle_private_off
+                        } else {
+                            MR.strings.action_toggle_private_on
+                        },
+                    ),
                     onClick = {
                         onTogglePrivate()
                         expanded = false
@@ -376,7 +372,7 @@ private fun TrackInfoItemMenu(
                 )
             }
             DropdownMenuItem(
-                text = { Text(stringResource(MR.strings.action_remove)) },
+                text = stringResource(MR.strings.action_remove),
                 onClick = {
                     onRemoved()
                     expanded = false

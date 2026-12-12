@@ -147,14 +147,14 @@ fun MangaCoverDialog(
                                     onDismissRequest = { expanded = false },
                                 ) {
                                     DropdownMenuItem(
-                                        text = { Text(text = stringResource(MR.strings.action_edit)) },
+                                        text = stringResource(MR.strings.action_edit),
                                         onClick = {
                                             onEditClick(EditCoverAction.EDIT)
                                             expanded = false
                                         },
                                     )
                                     DropdownMenuItem(
-                                        text = { Text(text = stringResource(MR.strings.action_delete)) },
+                                        text = stringResource(MR.strings.action_delete),
                                         onClick = {
                                             onEditClick(EditCoverAction.DELETE)
                                             expanded = false

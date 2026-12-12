@@ -12,8 +12,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import tachiyomi.presentation.core.theme.LocalIsDarkTheme
 import tachiyomi.presentation.core.theme.LocalIsDynamicColor
+import tachiyomi.presentation.core.theme.LocalThemeSurfaceStyle
+import tachiyomi.presentation.core.theme.ThemeSurfaceStyle
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.CardDefaults
+import top.yukonga.miuix.kmp.glass.GlassCard
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
@@ -21,6 +24,14 @@ fun SheetCard(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    if (LocalThemeSurfaceStyle.current == ThemeSurfaceStyle.GLASS) {
+        GlassCard(modifier = modifier.fillMaxWidth().padding(bottom = 12.dp)) {
+            CompositionLocalProvider(LocalSettingsInCard provides true) {
+                content()
+            }
+        }
+        return
+    }
     val colors = if (LocalIsDarkTheme.current && !LocalIsDynamicColor.current) {
         CardDefaults.defaultColors(color = MiuixTheme.colorScheme.secondaryContainer)
     } else {

@@ -29,7 +29,7 @@ fun DownloadDropdownMenu(
 }
 
 @Composable
-private fun DownloadDropdownMenuItems(
+internal fun DownloadDropdownMenuItems(
     onDismissRequest: () -> Unit,
     onDownloadClicked: (DownloadAction) -> Unit,
 ) {
@@ -44,7 +44,7 @@ private fun DownloadDropdownMenuItems(
 
     options.forEach { (downloadAction, string) ->
         DropdownMenuItem(
-            text = { Text(text = string) },
+            text = string,
             onClick = {
                 onDownloadClicked(downloadAction)
                 onDismissRequest()
