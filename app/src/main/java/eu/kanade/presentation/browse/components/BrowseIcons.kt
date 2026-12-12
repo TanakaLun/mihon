@@ -4,7 +4,6 @@ import android.util.DisplayMetrics
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.height
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -23,6 +22,7 @@ import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.roundedfilled.Dangerous
 import mihon.icons.materialsymbols.roundedfilled.Warning
 import tachiyomi.domain.source.model.Source
+import tachiyomi.presentation.core.theme.MihonTheme
 import tachiyomi.source.local.isLocal
 
 private val defaultModifier = Modifier
@@ -39,7 +39,7 @@ fun SourceIcon(
             Image(
                 imageVector = MaterialSymbols.RoundedFilled.Warning,
                 contentDescription = null,
-                colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.error),
+                colorFilter = ColorFilter.tint(MihonTheme.colorScheme.error),
                 modifier = modifier.then(defaultModifier),
             )
         }
@@ -77,7 +77,7 @@ fun ExtensionIcon(
                 placeholder = ColorPainter(Color(0x1F888888)),
                 error = rememberResourceBitmapPainter(id = R.drawable.cover_error),
                 modifier = modifier
-                    .clip(MaterialTheme.shapes.extraSmall),
+                    .clip(MihonTheme.shapes.extraSmall),
             )
         }
         is Extension.Loaded -> {
@@ -93,7 +93,7 @@ fun ExtensionIcon(
         is Extension.NotLoaded -> Image(
             imageVector = MaterialSymbols.RoundedFilled.Dangerous,
             contentDescription = null,
-            colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.error),
+            colorFilter = ColorFilter.tint(MihonTheme.colorScheme.error),
             modifier = modifier.then(defaultModifier),
         )
     }

@@ -40,7 +40,7 @@ fun OnboardingScreen() {
         onRestoreBackup = {
             finishOnboarding()
             SearchableSettings.highlightKey = restoreSettingKey
-            navigator.openSettings(SettingsDataScreen, isTabletUi)
+            navigator.openSettings(SettingsDataScreen)
         },
     )
 }

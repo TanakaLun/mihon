@@ -4,30 +4,19 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.ColorUtils
-import androidx.navigation3.runtime.NavKey
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.AppBarActions
 import eu.kanade.presentation.more.settings.screen.about.getVersionName
-import eu.kanade.presentation.more.settings.widget.TextPreferenceWidget
 import kotlinx.serialization.Serializable
 import mihon.core.navigation.AboutRoute
 import mihon.core.navigation.LocalNavigator
@@ -40,6 +29,7 @@ import mihon.icons.materialsymbols.rounded.CollectionsBookmark
 import mihon.icons.materialsymbols.rounded.Download
 import mihon.icons.materialsymbols.rounded.Explore
 import mihon.icons.materialsymbols.rounded.Info
+import mihon.icons.materialsymbols.rounded.KeyboardArrowRight
 import mihon.icons.materialsymbols.rounded.Palette
 import mihon.icons.materialsymbols.rounded.Search
 import mihon.icons.materialsymbols.rounded.Security
@@ -47,37 +37,30 @@ import mihon.icons.materialsymbols.rounded.Storage
 import mihon.icons.materialsymbols.rounded.Sync
 import mihon.presentation.core.util.isTabletUi
 import tachiyomi.i18n.MR
+import tachiyomi.presentation.core.components.CardItem
+import tachiyomi.presentation.core.components.groupedCardItems
 import tachiyomi.presentation.core.components.material.Scaffold
+import tachiyomi.presentation.core.components.pageContentPadding
+import tachiyomi.presentation.core.components.pageScrollModifiers
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.MihonTheme
+import top.yukonga.miuix.kmp.basic.BasicComponent
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
+import top.yukonga.miuix.kmp.nav.core.NavKey
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Serializable
 data object SettingsMainScreen : NavKey {
 
     @Composable
-    private fun getPalerSurface(): Color {
-        val surface = MaterialTheme.colorScheme.surface
-        val dark = isSystemInDarkTheme()
-        return remember(surface, dark) {
-            val arr = FloatArray(3)
-            ColorUtils.colorToHSL(surface.toArgb(), arr)
-            arr[2] = if (dark) {
-                arr[2] - 0.05f
-            } else {
-                arr[2] + 0.02f
-            }.coerceIn(0f, 1f)
-            Color.hsl(arr[0], arr[1], arr[2])
-        }
-    }
-
-    @Composable
     fun Content() {
         val navigator = LocalNavigator.current
-        val twoPane = isTabletUi()
-        val containerColor = if (twoPane) getPalerSurface() else MaterialTheme.colorScheme.surface
-        val topBarState = rememberTopAppBarState()
+        val containerColor = MiuixTheme.colorScheme.surface
+        val topBarScrollBehavior = MiuixScrollBehavior()
 
         Scaffold(
-            topBarScrollBehavior = TopAppBarDefaults.pinnedScrollBehavior(topBarState),
+            topBarScrollBehavior = topBarScrollBehavior,
             topBar = { scrollBehavior ->
                 AppBar(
                     title = stringResource(MR.strings.label_settings),
@@ -91,7 +74,7 @@ data object SettingsMainScreen : NavKey {
                                 AppBar.Action(
                                     title = stringResource(MR.strings.action_search),
                                     icon = MaterialSymbols.Rounded.Search,
-                                    onClick = { navigator.navigate(SettingsSearchRoute, twoPane) },
+                                    onClick = { navigator.navigate(SettingsSearchRoute) },
                                 ),
                             ),
                         )
@@ -101,67 +84,48 @@ data object SettingsMainScreen : NavKey {
             },
             containerColor = containerColor,
             content = { contentPadding ->
-                val state = rememberLazyListState()
-                val indexSelected = if (twoPane) {
-                    val detail = navigator.routes.takeLastWhile { it != SettingsMainScreen }.firstOrNull()
-                    items.indexOfFirst { it.screen == detail }
-                        .takeIf { it > -1 } // Don't trigger if route for right side hasn't been added yet
-                        ?.also {
-                            LaunchedEffect(Unit) {
-                                state.animateScrollToItem(it)
-                                if (it > 0) {
-                                    // Lift scroll
-                                    topBarState.contentOffset = topBarState.heightOffsetLimit
-                                }
-                            }
-                        }
-                } else {
-                    null
-                }
-
                 LazyColumn(
-                    state = state,
-                    contentPadding = contentPadding,
+                    modifier = Modifier.pageScrollModifiers(
+                        showTopAppBar = true,
+                        scrollBehavior = topBarScrollBehavior,
+                    ),
+                    contentPadding = pageContentPadding(contentPadding),
                 ) {
-                    itemsIndexed(
-                        items = items,
-                        key = { _, item -> item.hashCode() },
-                    ) { index, item ->
-                        val selected = indexSelected == index
-                        var modifier: Modifier = Modifier
-                        var contentColor = LocalContentColor.current
-                        if (twoPane) {
-                            modifier = Modifier
-                                .padding(horizontal = 8.dp)
-                                .clip(RoundedCornerShape(24.dp))
-                                .then(
-                                    if (selected) {
-                                        Modifier.background(MaterialTheme.colorScheme.surfaceVariant)
-                                    } else {
-                                        Modifier
+                    groupedCardItems(
+                        keyPrefix = "settings",
+                        outerTopPadding = 12.dp,
+                        outerBottomPadding = 12.dp,
+                        items = items.mapIndexed { index, item ->
+                            CardItem("$index") {
+                                BasicComponent(
+                                    title = stringResource(item.titleRes),
+                                    summary = item.formatSubtitle(),
+                                    startAction = {
+                                        Icon(
+                                            imageVector = item.icon,
+                                            contentDescription = null,
+                                            modifier = Modifier.padding(end = 16.dp),
+                                            tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                                        )
                                     },
+                                    endActions = {
+                                        Icon(
+                                            imageVector = MaterialSymbols.Rounded.KeyboardArrowRight,
+                                            contentDescription = null,
+                                            tint = MiuixTheme.colorScheme.onSurfaceVariantActions,
+                                        )
+                                    },
+                                    onClick = { navigator.navigate(item.screen) },
                                 )
-                            if (selected) {
-                                contentColor = MaterialTheme.colorScheme.onSurfaceVariant
                             }
-                        }
-                        CompositionLocalProvider(LocalContentColor provides contentColor) {
-                            TextPreferenceWidget(
-                                modifier = modifier,
-                                title = stringResource(item.titleRes),
-                                subtitle = item.formatSubtitle(),
-                                icon = item.icon,
-                                onPreferenceClick = { navigator.navigate(item.screen, twoPane) },
-                            )
-                        }
-                    }
+                        },
+                    )
                 }
             },
         )
     }
 
-    private fun Navigator.navigate(screen: NavKey, twoPane: Boolean) {
-        if (twoPane) popTo { it == SettingsMainScreen }
+    private fun Navigator.navigate(screen: NavKey) {
         push(screen)
     }
 
@@ -240,14 +204,8 @@ data object SettingsMainScreen : NavKey {
 }
 
 /**
- * Opens settings at [screen], or at the main screen if null. In two panes, reuses open settings as the list pane and
- * shows Appearance when no [screen] is given.
+ * Opens settings at [screen], or at the main screen if null.
  */
-fun Navigator.openSettings(screen: NavKey? = null, twoPane: Boolean) {
-    if (!twoPane) {
-        push(screen ?: SettingsMainScreen)
-        return
-    }
-    if (!popTo { it == SettingsMainScreen }) push(SettingsMainScreen)
-    push(screen ?: SettingsAppearanceScreen)
+fun Navigator.openSettings(screen: NavKey? = null) {
+    push(screen ?: SettingsMainScreen)
 }

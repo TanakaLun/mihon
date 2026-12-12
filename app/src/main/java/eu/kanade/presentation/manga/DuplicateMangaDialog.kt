@@ -19,12 +19,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Text
-import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
@@ -74,10 +68,17 @@ import tachiyomi.domain.source.model.StubSource
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.Badge
 import tachiyomi.presentation.core.components.BadgeGroup
+import tachiyomi.presentation.core.components.SheetCard
 import tachiyomi.presentation.core.components.material.padding
+import tachiyomi.presentation.core.components.miuix.OutlinedButton
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.AppTypography
+import tachiyomi.presentation.core.theme.MihonTheme
 import tachiyomi.presentation.core.util.secondaryItemAlpha
+import top.yukonga.miuix.kmp.basic.HorizontalDivider
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.Text
 
 @Composable
 fun DuplicateMangaDialog(
@@ -103,24 +104,24 @@ fun DuplicateMangaDialog(
                 .padding(vertical = TabbedDialogPaddings.Vertical)
                 .verticalScroll(rememberScrollState())
                 .fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(MaterialTheme.padding.medium),
+            verticalArrangement = Arrangement.spacedBy(MihonTheme.padding.medium),
         ) {
             Text(
                 text = stringResource(MR.strings.possible_duplicates_title),
-                style = MaterialTheme.typography.headlineMedium,
+                style = MihonTheme.typography.headlineMedium,
                 modifier = Modifier
                     .then(horizontalPaddingModifier)
-                    .padding(top = MaterialTheme.padding.small),
+                    .padding(top = MihonTheme.padding.small),
             )
 
             Text(
                 text = stringResource(MR.strings.possible_duplicates_summary),
-                style = MaterialTheme.typography.bodyMedium,
+                style = MihonTheme.typography.bodyMedium,
                 modifier = Modifier.then(horizontalPaddingModifier),
             )
 
             LazyRow(
-                horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
+                horizontalArrangement = Arrangement.spacedBy(MihonTheme.padding.small),
                 modifier = Modifier.height(getMaximumMangaCardHeight(duplicates)),
                 contentPadding = horizontalPadding,
             ) {
@@ -138,9 +139,7 @@ fun DuplicateMangaDialog(
                 }
             }
 
-            Column(modifier = horizontalPaddingModifier) {
-                HorizontalDivider()
-
+            SheetCard {
                 TextPreferenceWidget(
                     title = stringResource(MR.strings.action_add_anyway),
                     icon = MaterialSymbols.Rounded.Add,
@@ -148,7 +147,6 @@ fun DuplicateMangaDialog(
                         onDismissRequest()
                         onConfirm()
                     },
-                    modifier = Modifier.clip(CircleShape),
                 )
             }
 
@@ -156,15 +154,15 @@ fun DuplicateMangaDialog(
                 onClick = onDismissRequest,
                 modifier = Modifier
                     .then(horizontalPaddingModifier)
-                    .padding(bottom = MaterialTheme.padding.medium)
+                    .padding(bottom = MihonTheme.padding.medium)
                     .heightIn(min = minHeight)
                     .fillMaxWidth(),
             ) {
                 Text(
-                    modifier = Modifier.padding(vertical = MaterialTheme.padding.extraSmall),
+                    modifier = Modifier.padding(vertical = MihonTheme.padding.extraSmall),
                     text = stringResource(MR.strings.action_cancel),
-                    color = MaterialTheme.colorScheme.primary,
-                    style = MaterialTheme.typography.bodyLarge,
+                    color = MihonTheme.colorScheme.primary,
+                    style = MihonTheme.typography.bodyLarge,
                 )
             }
         }
@@ -184,8 +182,8 @@ private fun DuplicateMangaListItem(
     Column(
         modifier = Modifier
             .width(MangaCardWidth)
-            .clip(MaterialTheme.shapes.medium)
-            .background(MaterialTheme.colorScheme.surface)
+            .clip(MihonTheme.shapes.medium)
+            .background(MihonTheme.colorScheme.surface)
             .combinedClickable(
                 onLongClick = { onOpenManga() },
                 onClick = {
@@ -193,7 +191,7 @@ private fun DuplicateMangaListItem(
                     onMigrate()
                 },
             )
-            .padding(MaterialTheme.padding.small),
+            .padding(MihonTheme.padding.small),
     ) {
         Box {
             MangaCover.Book(
@@ -209,8 +207,8 @@ private fun DuplicateMangaListItem(
                     .align(Alignment.TopStart),
             ) {
                 Badge(
-                    color = MaterialTheme.colorScheme.secondary,
-                    textColor = MaterialTheme.colorScheme.onSecondary,
+                    color = MihonTheme.colorScheme.secondary,
+                    textColor = MihonTheme.colorScheme.onSecondary,
                     text = pluralStringResource(
                         MR.plurals.manga_num_chapters,
                         duplicate.chapterCount.toInt(),
@@ -220,11 +218,11 @@ private fun DuplicateMangaListItem(
             }
         }
 
-        Spacer(modifier = Modifier.height(MaterialTheme.padding.extraSmall))
+        Spacer(modifier = Modifier.height(MihonTheme.padding.extraSmall))
 
         Text(
             text = manga.title,
-            style = MaterialTheme.typography.titleSmall,
+            style = MihonTheme.typography.titleSmall,
             overflow = TextOverflow.Ellipsis,
             maxLines = 2,
         )
@@ -281,12 +279,12 @@ private fun DuplicateMangaListItem(
                     imageVector = MaterialSymbols.RoundedFilled.Warning,
                     contentDescription = null,
                     modifier = Modifier.size(16.dp),
-                    tint = MaterialTheme.colorScheme.error,
+                    tint = MihonTheme.colorScheme.error,
                 )
             }
             Text(
                 text = source?.name.orEmpty(),
-                style = MaterialTheme.typography.labelSmall,
+                style = MihonTheme.typography.labelSmall,
                 overflow = TextOverflow.Ellipsis,
                 maxLines = 1,
             )
@@ -303,8 +301,8 @@ private fun MangaDetailRow(
     Row(
         modifier = Modifier
             .secondaryItemAlpha()
-            .padding(top = MaterialTheme.padding.extraSmall),
-        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.extraSmall),
+            .padding(top = MihonTheme.padding.extraSmall),
+        horizontalArrangement = Arrangement.spacedBy(MihonTheme.padding.extraSmall),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
@@ -314,7 +312,7 @@ private fun MangaDetailRow(
         )
         Text(
             text = text,
-            style = MaterialTheme.typography.bodySmall,
+            style = MihonTheme.typography.bodySmall,
             overflow = TextOverflow.Ellipsis,
             maxLines = maxLines,
         )
@@ -324,11 +322,11 @@ private fun MangaDetailRow(
 @Composable
 private fun getMaximumMangaCardHeight(duplicates: List<MangaWithChapterCount>): Dp {
     val density = LocalDensity.current
-    val typography = MaterialTheme.typography
+    val typography = MihonTheme.typography
     val textMeasurer = rememberTextMeasurer()
 
-    val smallPadding = with(density) { MaterialTheme.padding.small.roundToPx() }
-    val extraSmallPadding = with(density) { MaterialTheme.padding.extraSmall.roundToPx() }
+    val smallPadding = with(density) { MihonTheme.padding.small.roundToPx() }
+    val extraSmallPadding = with(density) { MihonTheme.padding.extraSmall.roundToPx() }
 
     val width = with(density) { MangaCardWidth.roundToPx() - (2 * smallPadding) }
     val iconWidth = with(density) { MangaDetailsIconWidth.roundToPx() }
@@ -368,7 +366,7 @@ private fun getMaximumMangaCardHeight(duplicates: List<MangaWithChapterCount>): 
 private fun calculateMangaCardHeight(
     manga: Manga,
     density: Density,
-    typography: Typography,
+    typography: AppTypography,
     textMeasurer: TextMeasurer,
     smallPadding: Int,
     extraSmallPadding: Int,

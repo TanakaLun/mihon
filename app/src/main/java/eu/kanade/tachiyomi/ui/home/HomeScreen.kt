@@ -1,41 +1,36 @@
 package eu.kanade.tachiyomi.ui.home
 
-import androidx.compose.animation.graphics.res.animatedVectorResource
-import androidx.compose.animation.graphics.res.rememberAnimatedVectorPainter
-import androidx.compose.animation.graphics.vector.AnimatedImageVector
-import androidx.compose.animation.togetherWith
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.material3.Badge
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteDefaults
-import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteItem
-import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
-import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
-import androidx.compose.material3.adaptive.navigationsuite.rememberNavigationSuiteScaffoldState
-import androidx.compose.material3.surfaceColorAtElevation
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerState
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastForEach
-import androidx.navigation3.runtime.NavEntryDecorator
-import androidx.navigation3.runtime.NavKey
-import androidx.navigation3.runtime.entryProvider
-import androidx.navigation3.runtime.result.LocalResultEventBus
-import androidx.navigation3.runtime.result.ResultEffect
-import eu.kanade.presentation.util.rememberAnimatedVectorPainter
-import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.ui.browse.BrowseShowExtensionsEvent
 import eu.kanade.tachiyomi.ui.browse.BrowseTab
 import eu.kanade.tachiyomi.ui.history.HistoryTab
@@ -45,22 +40,40 @@ import eu.kanade.tachiyomi.ui.more.MoreTab
 import eu.kanade.tachiyomi.ui.updates.UpdatesTab
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import mihon.app.di.appGraph
 import mihon.core.navigation.DownloadQueueRoute
 import mihon.core.navigation.LocalNavigator
+import mihon.core.navigation.LocalResultEventBus
 import mihon.core.navigation.MangaRoute
 import mihon.core.navigation.Navigator
 import mihon.core.navigation.NavigatorDisplay
-import mihon.core.navigation.predictiveBackPop
+import mihon.core.navigation.ResultEffect
+import mihon.core.navigation.ResultEventBus
 import mihon.core.navigation.rememberNavigator
-import mihon.core.navigation.rememberPredictiveBackNavEntryDecorator
+import mihon.icons.materialsymbols.MaterialSymbols
+import mihon.icons.materialsymbols.rounded.CollectionsBookmark
+import mihon.icons.materialsymbols.rounded.Explore
+import mihon.icons.materialsymbols.rounded.MoreVert
+import mihon.icons.materialsymbols.rounded.Newspaper
+import mihon.icons.materialsymbols.rounded.Schedule
 import mihon.presentation.core.util.isTabletUi
-import soup.compose.material.motion.animation.materialFadeThroughIn
-import soup.compose.material.motion.animation.materialFadeThroughOut
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
+import top.yukonga.miuix.kmp.basic.Badge
+import top.yukonga.miuix.kmp.basic.NavigationBar
+import top.yukonga.miuix.kmp.basic.NavigationBarDisplayMode
+import top.yukonga.miuix.kmp.basic.NavigationBarItem
+import top.yukonga.miuix.kmp.basic.NavigationRail
+import top.yukonga.miuix.kmp.basic.NavigationRailItem
+import top.yukonga.miuix.kmp.basic.NavigationRailValue
+import top.yukonga.miuix.kmp.basic.Scaffold
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.basic.rememberNavigationRailState
+import top.yukonga.miuix.kmp.nav.core.NavKey
+import top.yukonga.miuix.kmp.nav.transition.NavTransitions
 
 @Serializable
 sealed interface TopLevelRoute : NavKey {
@@ -69,147 +82,138 @@ sealed interface TopLevelRoute : NavKey {
         get() = "TabReselectEvent:$this"
 
     @Composable
-    fun options(isSelected: Boolean): TabOptions
+    fun options(): TabOptions
 
     @Serializable
     data object Library : TopLevelRoute {
         @Composable
-        override fun options(isSelected: Boolean): TabOptions {
-            val image = AnimatedImageVector.animatedVectorResource(R.drawable.animated_library)
-            return TabOptions(
-                title = stringResource(MR.strings.label_library),
-                icon = rememberAnimatedVectorPainter(image, isSelected),
-            )
-        }
+        override fun options(): TabOptions = TabOptions(
+            title = stringResource(MR.strings.label_library),
+            icon = MaterialSymbols.Rounded.CollectionsBookmark,
+        )
     }
 
     @Serializable
     data object Updates : TopLevelRoute {
         @Composable
-        override fun options(isSelected: Boolean): TabOptions {
-            val image = AnimatedImageVector.animatedVectorResource(R.drawable.animated_updates)
-            return TabOptions(
-                title = stringResource(MR.strings.label_recent_updates),
-                icon = rememberAnimatedVectorPainter(image, isSelected),
-            )
-        }
+        override fun options(): TabOptions = TabOptions(
+            title = stringResource(MR.strings.label_recent_updates),
+            icon = MaterialSymbols.Rounded.Newspaper,
+        )
     }
 
     @Serializable
     data object History : TopLevelRoute {
         @Composable
-        override fun options(isSelected: Boolean): TabOptions {
-            val image = AnimatedImageVector.animatedVectorResource(R.drawable.animated_history)
-            return TabOptions(
-                title = stringResource(MR.strings.label_recent_manga),
-                icon = rememberAnimatedVectorPainter(image, isSelected),
-            )
-        }
+        override fun options(): TabOptions = TabOptions(
+            title = stringResource(MR.strings.label_recent_manga),
+            icon = MaterialSymbols.Rounded.Schedule,
+        )
     }
 
     @Serializable
     data object Browse : TopLevelRoute {
         @Composable
-        override fun options(isSelected: Boolean): TabOptions {
-            val enter = AnimatedImageVector.animatedVectorResource(R.drawable.animated_browse_enter)
-            val exit = AnimatedImageVector.animatedVectorResource(R.drawable.animated_browse_exit)
-            return TabOptions(
-                title = stringResource(MR.strings.browse),
-                icon = rememberAnimatedVectorPainter(enter, exit, isSelected),
-            )
-        }
+        override fun options(): TabOptions = TabOptions(
+            title = stringResource(MR.strings.browse),
+            icon = MaterialSymbols.Rounded.Explore,
+        )
     }
 
     @Serializable
     data object More : TopLevelRoute {
         @Composable
-        override fun options(isSelected: Boolean): TabOptions {
-            val enter = AnimatedImageVector.animatedVectorResource(R.drawable.animated_more_enter)
-            val exit = AnimatedImageVector.animatedVectorResource(R.drawable.animated_more_exit)
-            return TabOptions(
-                title = stringResource(MR.strings.label_more),
-                icon = rememberAnimatedVectorPainter(enter, exit, isSelected),
-            )
-        }
+        override fun options(): TabOptions = TabOptions(
+            title = stringResource(MR.strings.label_more),
+            icon = MaterialSymbols.Rounded.MoreVert,
+        )
     }
 }
 
 @Composable
 fun HomeScreen() {
-    val tabNavigator = rememberNavigator(TopLevelRoute.Library)
     val navigator = LocalNavigator.current
     val resultEventBus = LocalResultEventBus.current
     val tabletUi = isTabletUi()
-    val navigationSuiteType = if (tabletUi) {
-        NavigationSuiteType.NavigationRail
-    } else {
-        NavigationSuiteType.NavigationBar
-    }
-    val navigationSuiteState = rememberNavigationSuiteScaffoldState()
-    LaunchedEffect(navigationSuiteState, tabletUi) {
-        if (tabletUi) navigationSuiteState.show()
+    var bottomBarVisible by remember { mutableStateOf(true) }
+    val wideRail = isWideRail()
+    val railState = rememberNavigationRailState(
+        initialValue = if (wideRail) NavigationRailValue.Expanded else NavigationRailValue.Collapsed,
+    )
+    LaunchedEffect(wideRail) {
+        if (wideRail) railState.expand() else railState.collapse()
     }
 
-    ResultEffect<ShowBottomNavEvent> {
-        if (tabletUi || it.visible) {
-            navigationSuiteState.show()
-        } else {
-            navigationSuiteState.hide()
+    val scope = rememberCoroutineScope()
+    val pagerState = rememberPagerState(pageCount = { TABS.size })
+    val currentPage = pagerState.currentPage
+    val currentTab = TABS[currentPage]
+
+    fun selectPage(index: Int, reselect: Boolean) {
+        val tab = TABS[index]
+        if (pagerState.currentPage != index) {
+            scope.launch { pagerState.animateScrollToPage(index) }
+        } else if (reselect) {
+            resultEventBus.sendResult(resultKey = tab.reselectEventKey, result = Unit)
         }
     }
 
-    NavigationSuiteScaffold(
-        navigationSuiteType = navigationSuiteType,
-        state = navigationSuiteState,
-        navigationSuiteColors = NavigationSuiteDefaults.colors(
-            navigationRailContainerColor = MaterialTheme.colorScheme
-                .surfaceColorAtElevation(3.dp),
-        ),
-        navigationItemVerticalArrangement = Arrangement.Center,
-        navigationItems = {
-            TABS.fastForEach { NavigationSuiteItem(it, tabNavigator, navigationSuiteType) }
-        },
-    ) {
-        val tabStateHolder = rememberSaveableStateHolder()
-        NavigatorDisplay(
-            navigator = tabNavigator,
-            entryDecorators = listOf(
-                remember(tabStateHolder) {
-                    NavEntryDecorator { entry ->
-                        tabStateHolder.SaveableStateProvider(entry.contentKey) { entry.Content() }
+    ResultEffect<ShowBottomNavEvent> {
+        bottomBarVisible = tabletUi || it.visible
+    }
+
+    if (tabletUi) {
+        Row(modifier = Modifier.fillMaxSize()) {
+            NavigationRail(state = railState) {
+                TABS.forEachIndexed { index, tab ->
+                    NavigationRailItem(
+                        selected = currentPage == index,
+                        onClick = { selectPage(index, reselect = true) },
+                        icon = tab.options().icon,
+                        label = tab.options().title,
+                        badge = tabBadge(tab),
+                    )
+                }
+            }
+            TabDisplay(
+                pagerState = pagerState,
+                modifier = Modifier.weight(1f),
+            )
+        }
+    } else {
+        Scaffold(
+            modifier = Modifier.fillMaxSize(),
+            bottomBar = {
+                AnimatedVisibility(
+                    visible = bottomBarVisible,
+                    enter = fadeIn() + expandVertically(),
+                    exit = fadeOut() + shrinkVertically(),
+                ) {
+                    NavigationBar(mode = NavigationBarDisplayMode.IconWithSelectedLabel) {
+                        TABS.forEachIndexed { index, tab ->
+                            NavigationBarItem(
+                                selected = currentPage == index,
+                                onClick = { selectPage(index, reselect = true) },
+                                icon = tab.options().icon,
+                                label = tab.options().title,
+                                badge = tabBadge(tab),
+                            )
+                        }
                     }
-                },
-                rememberPredictiveBackNavEntryDecorator(tabNavigator),
-            ),
-            transitionSpec = { spec },
-            popTransitionSpec = { spec },
-            predictivePopTransitionSpec = { predictiveBackPop() },
-            entryProvider = entryProvider {
-                entry<TopLevelRoute.Library> {
-                    LibraryTab()
-                }
-
-                entry<TopLevelRoute.Updates> {
-                    UpdatesTab()
-                }
-
-                entry<TopLevelRoute.History> {
-                    HistoryTab()
-                }
-
-                entry<TopLevelRoute.Browse> {
-                    BrowseTab()
-                }
-
-                entry<TopLevelRoute.More> {
-                    MoreTab()
                 }
             },
-        )
+        ) { contentPadding ->
+            TabDisplay(
+                pagerState = pagerState,
+                modifier = Modifier
+                    .padding(contentPadding)
+                    .consumeWindowInsets(contentPadding),
+            )
+        }
     }
 
     ResultEffect<TabEvent> {
-        val route = when (it) {
+        val tab = when (it) {
             is TabEvent.Library -> {
                 if (it.query != null) resultEventBus.sendResult(LibrarySearchEvent(it.query))
                 TopLevelRoute.Library
@@ -222,7 +226,8 @@ fun HomeScreen() {
             }
             is TabEvent.More -> TopLevelRoute.More
         }
-        tabNavigator.replaceAll(route)
+        val index = TABS.indexOf(tab)
+        if (index >= 0) scope.launch { pagerState.animateScrollToPage(index) }
 
         if (it is TabEvent.Library && it.mangaIdToOpen != null) {
             navigator.push(MangaRoute(it.mangaIdToOpen))
@@ -234,44 +239,40 @@ fun HomeScreen() {
 }
 
 @Composable
-private fun NavigationSuiteItem(
+private fun isWideRail(): Boolean = with(LocalDensity.current) {
+    LocalWindowInfo.current.containerSize.width.toDp() >= 1200.dp
+}
+
+private fun onTabSelected(
     tab: TopLevelRoute,
     tabNavigator: Navigator,
-    navigationSuiteType: NavigationSuiteType,
+    resultEventBus: ResultEventBus,
 ) {
-    val resultEventBus = LocalResultEventBus.current
-    val selected = tabNavigator.current == tab
-    val options = tab.options(selected)
+    if (tabNavigator.current != tab) {
+        tabNavigator.replaceAll(tab)
+    } else {
+        resultEventBus.sendResult(resultKey = tab.reselectEventKey, result = Unit)
+    }
+}
 
-    NavigationSuiteItem(
-        navigationSuiteType = navigationSuiteType,
-        selected = selected,
-        onClick = {
-            if (!selected) {
-                tabNavigator.replaceAll(tab)
-            } else {
-                resultEventBus.sendResult(
-                    resultKey = tab.reselectEventKey,
-                    result = Unit,
-                )
-            }
-        },
-        icon = {
-            Icon(
-                painter = options.icon,
-                contentDescription = options.title,
-            )
-        },
-        label = {
-            Text(
-                text = options.title,
-                style = MaterialTheme.typography.labelLarge,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        },
-        badge = tabBadge(tab),
-    )
+@Composable
+private fun TabDisplay(
+    pagerState: PagerState,
+    modifier: Modifier = Modifier,
+) {
+    HorizontalPager(
+        state = pagerState,
+        modifier = modifier.fillMaxSize(),
+        beyondViewportPageCount = 1,
+    ) { page ->
+        when (TABS[page]) {
+            TopLevelRoute.Library -> LibraryTab()
+            TopLevelRoute.Updates -> UpdatesTab()
+            TopLevelRoute.History -> HistoryTab()
+            TopLevelRoute.Browse -> BrowseTab()
+            TopLevelRoute.More -> MoreTab()
+        }
+    }
 }
 
 @Composable
@@ -334,20 +335,12 @@ sealed interface TabEvent {
     data class More(val toDownloads: Boolean) : TabEvent
 }
 
-@Suppress("ConstPropertyName")
-private const val TabFadeDuration = 200
-
 data class ShowBottomNavEvent(val visible: Boolean)
 
 data class TabOptions(
     val title: String,
-    val icon: Painter,
+    val icon: ImageVector,
 )
-
-private val spec = materialFadeThroughIn(
-    initialScale = 1f,
-    durationMillis = TabFadeDuration,
-) togetherWith materialFadeThroughOut(durationMillis = TabFadeDuration)
 
 private val TABS: List<TopLevelRoute> = listOf(
     TopLevelRoute.Library,

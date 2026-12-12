@@ -5,12 +5,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -28,8 +22,15 @@ import mihon.icons.materialsymbols.rounded.Verified
 import org.intellij.markdown.flavours.gfm.GFMFlavourDescriptor
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.padding
+import tachiyomi.presentation.core.components.miuix.AlertDialog
+import tachiyomi.presentation.core.components.miuix.DialogAction
+import tachiyomi.presentation.core.components.miuix.OutlinedButton
+import tachiyomi.presentation.core.components.miuix.TextButton
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.InfoScreen
+import tachiyomi.presentation.core.theme.MihonTheme
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.Text
 
 @Composable
 fun NewUpdateScreen(
@@ -47,23 +48,22 @@ fun NewUpdateScreen(
         val dismiss = { showSkipDialog = false }
         AlertDialog(
             onDismissRequest = dismiss,
-            title = { Text(text = stringResource(MR.strings.update_check_skip_title, versionName)) },
-            text = { Text(text = stringResource(MR.strings.update_check_skip_message)) },
-            dismissButton = {
-                TextButton(onClick = dismiss) {
-                    Text(text = stringResource(MR.strings.action_cancel))
-                }
-            },
-            confirmButton = {
-                TextButton(
+            title = stringResource(MR.strings.update_check_skip_title, versionName),
+            summary = stringResource(MR.strings.update_check_skip_message),
+            actions = listOf(
+                DialogAction(
+                    text = stringResource(MR.strings.action_cancel),
+                    onClick = dismiss,
+                ),
+                DialogAction(
+                    text = stringResource(MR.strings.action_ok),
                     onClick = {
                         dismiss()
                         onSkipUpdate()
                     },
-                ) {
-                    Text(text = stringResource(MR.strings.action_ok))
-                }
-            },
+                    primary = true,
+                ),
+            ),
         )
     }
 
@@ -96,7 +96,7 @@ fun NewUpdateScreen(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = MaterialTheme.padding.large),
+                .padding(vertical = MihonTheme.padding.large),
         ) {
             MarkdownRender(
                 content = changelogInfo,
@@ -105,10 +105,10 @@ fun NewUpdateScreen(
 
             TextButton(
                 onClick = onOpenInBrowser,
-                modifier = Modifier.padding(top = MaterialTheme.padding.small),
+                modifier = Modifier.padding(top = MihonTheme.padding.small),
             ) {
                 Text(text = stringResource(MR.strings.update_check_open))
-                Spacer(modifier = Modifier.width(MaterialTheme.padding.extraSmall))
+                Spacer(modifier = Modifier.width(MihonTheme.padding.extraSmall))
                 Icon(imageVector = MaterialSymbols.AutoMirroredRounded.OpenInNew, contentDescription = null)
             }
         }

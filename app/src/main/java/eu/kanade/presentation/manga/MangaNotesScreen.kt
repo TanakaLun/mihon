@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import eu.kanade.presentation.components.AppBar
-import eu.kanade.presentation.components.AppBarTitle
 import eu.kanade.presentation.manga.components.MangaNotesTextArea
 import eu.kanade.tachiyomi.ui.manga.notes.MangaNotesViewModel
 import tachiyomi.i18n.MR
@@ -20,16 +19,11 @@ fun MangaNotesScreen(
     onUpdate: (String) -> Unit,
 ) {
     Scaffold(
-        topBar = { topBarScrollBehavior ->
+        topBar = {
             AppBar(
-                titleContent = {
-                    AppBarTitle(
-                        title = stringResource(MR.strings.action_edit_notes),
-                        subtitle = state.manga.title,
-                    )
-                },
+                title = stringResource(MR.strings.action_edit_notes),
+                subtitle = state.manga.title,
                 navigateUp = navigateUp,
-                scrollBehavior = topBarScrollBehavior,
             )
         },
     ) { contentPadding ->

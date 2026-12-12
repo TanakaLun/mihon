@@ -38,6 +38,26 @@
     <string name="label_help">Help</string>
     <string name="label_support_us">Support Us</string>
     <string name="label_default">Default</string>
+    <string name="pref_category_eink">E-Ink</string>
+    <string name="key_color_blue">Blue</string>
+    <string name="key_color_green">Green</string>
+    <string name="key_color_purple">Purple</string>
+    <string name="key_color_yellow">Yellow</string>
+    <string name="key_color_orange">Orange</string>
+    <string name="key_color_pink">Pink</string>
+    <string name="key_color_teal">Teal</string>
+    <string name="palette_tonal_spot">Tonal spot</string>
+    <string name="palette_neutral">Neutral</string>
+    <string name="palette_vibrant">Vibrant</string>
+    <string name="palette_expressive">Expressive</string>
+    <string name="palette_rainbow">Rainbow</string>
+    <string name="palette_fruit_salad">Fruit salad</string>
+    <string name="palette_monochrome">Monochrome</string>
+    <string name="palette_fidelity">Fidelity</string>
+    <string name="palette_content">Content</string>
+    <string name="palette_cmf">CMF</string>
+    <string name="color_spec_2021">2021 spec</string>
+    <string name="color_spec_2025">2025 spec</string>
     <string name="label_warning">Warning</string>
     <string name="label_auto">Auto</string>
 
@@ -223,6 +243,18 @@
 
       <!-- General section -->
     <string name="pref_category_theme">Theme</string>
+    <string name="pref_theme_mode">Theme mode</string>
+    <string name="theme_dynamic_color">Dynamic Color</string>
+    <string name="theme_mode_system">Follow system</string>
+    <string name="theme_mode_light">Light</string>
+    <string name="theme_mode_dark">Dark</string>
+    <string name="theme_mode_monet_system">Dynamic · follow system</string>
+    <string name="theme_mode_monet_light">Dynamic · light</string>
+    <string name="theme_mode_monet_dark">Dynamic · dark</string>
+    <string name="pref_theme_monet">Dynamic color</string>
+    <string name="pref_theme_key_color">Key color</string>
+    <string name="pref_theme_palette_style">Palette style</string>
+    <string name="pref_theme_color_spec">Color spec</string>
     <string name="pref_app_theme">App theme</string>
     <string name="theme_system">System</string>
     <string name="theme_light">Light</string>
@@ -1109,4 +1141,8 @@
     <string name="donationCampaign.paragraph3">Regardless, Mihon will continue to be maintained by me and the volunteers, and it will stay open source.</string>
     <string name="donationCampaign.contactPlatform">Discord</string>
     <string name="donationCampaign.dismiss">Dismiss</string>
+    <string name="pull_to_refresh">Pull down to refresh</string>
+    <string name="release_to_refresh">Release to refresh</string>
+    <string name="refreshing">Refreshing…</string>
+    <string name="refresh_complete">Refresh complete</string>
 </resources>

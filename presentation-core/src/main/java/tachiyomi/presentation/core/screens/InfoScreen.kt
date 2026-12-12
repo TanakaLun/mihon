@@ -7,19 +7,15 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBarDefaults
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -33,7 +29,12 @@ import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.Newspaper
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.components.material.padding
+import tachiyomi.presentation.core.components.miuix.Button
+import tachiyomi.presentation.core.components.miuix.OutlinedButton
+import tachiyomi.presentation.core.theme.MihonTheme
 import tachiyomi.presentation.core.util.secondaryItemAlpha
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.Text
 
 @Composable
 fun InfoScreen(
@@ -51,10 +52,10 @@ fun InfoScreen(
     Scaffold(
         bottomBar = {
             val strokeWidth = Dp.Hairline
-            val borderColor = MaterialTheme.colorScheme.outline
+            val borderColor = MihonTheme.colorScheme.outline
             Column(
                 modifier = Modifier
-                    .background(MaterialTheme.colorScheme.background)
+                    .background(MihonTheme.colorScheme.background)
                     .drawBehind {
                         drawLine(
                             borderColor,
@@ -63,10 +64,10 @@ fun InfoScreen(
                             strokeWidth.value,
                         )
                     }
-                    .windowInsetsPadding(NavigationBarDefaults.windowInsets)
+                    .windowInsetsPadding(WindowInsets.navigationBars)
                     .padding(
-                        horizontal = MaterialTheme.padding.medium,
-                        vertical = MaterialTheme.padding.small,
+                        horizontal = MihonTheme.padding.medium,
+                        vertical = MihonTheme.padding.small,
                     ),
             ) {
                 Button(
@@ -77,7 +78,7 @@ fun InfoScreen(
                     Text(text = acceptText)
                 }
                 if (rejectText != null && onRejectClick != null) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.extraSmall)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(MihonTheme.padding.extraSmall)) {
                         OutlinedButton(
                             modifier = Modifier.weight(1f),
                             onClick = onRejectClick,
@@ -95,7 +96,7 @@ fun InfoScreen(
             modifier = Modifier
                 .zIndex(2f)
                 .secondaryItemAlpha()
-                .background(MaterialTheme.colorScheme.background)
+                .background(MihonTheme.colorScheme.background)
                 .fillMaxWidth()
                 .height(paddingValues.calculateTopPadding()),
         )
@@ -106,26 +107,26 @@ fun InfoScreen(
                 .fillMaxWidth()
                 .padding(paddingValues)
                 .padding(top = 48.dp)
-                .padding(horizontal = MaterialTheme.padding.medium),
+                .padding(horizontal = MihonTheme.padding.medium),
         ) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
                 modifier = Modifier
-                    .padding(bottom = MaterialTheme.padding.small)
+                    .padding(bottom = MihonTheme.padding.small)
                     .size(48.dp),
-                tint = MaterialTheme.colorScheme.primary,
+                tint = MihonTheme.colorScheme.primary,
             )
             Text(
                 text = headingText,
-                style = MaterialTheme.typography.headlineLarge,
+                style = MihonTheme.typography.headlineLarge,
             )
             Text(
                 text = subtitleText,
                 modifier = Modifier
                     .secondaryItemAlpha()
-                    .padding(vertical = MaterialTheme.padding.small),
-                style = MaterialTheme.typography.titleSmall,
+                    .padding(vertical = MihonTheme.padding.small),
+                style = MihonTheme.typography.titleSmall,
             )
 
             content()

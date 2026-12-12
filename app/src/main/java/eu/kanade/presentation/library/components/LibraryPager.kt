@@ -16,6 +16,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
 import eu.kanade.core.preference.PreferenceMutableState
@@ -24,6 +25,7 @@ import tachiyomi.domain.category.model.Category
 import tachiyomi.domain.library.model.LibraryDisplayMode
 import tachiyomi.domain.library.model.LibraryManga
 import tachiyomi.i18n.MR
+import tachiyomi.presentation.core.components.LocalTopAppBarScrollBehavior
 import tachiyomi.presentation.core.screens.EmptyScreen
 import tachiyomi.presentation.core.util.plus
 
@@ -135,8 +137,10 @@ private fun LibraryPagerEmptyScreen(
         else -> MR.strings.information_no_manga_category
     }
 
+    val scrollBehavior = LocalTopAppBarScrollBehavior.current
     Column(
         modifier = Modifier
+            .then(scrollBehavior?.let { Modifier.nestedScroll(it.nestedScrollConnection) } ?: Modifier)
             .padding(contentPadding + PaddingValues(8.dp))
             .fillMaxSize()
             .verticalScroll(rememberScrollState()),

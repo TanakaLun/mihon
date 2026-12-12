@@ -1,10 +1,9 @@
 package eu.kanade.presentation.updates
 
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import tachiyomi.i18n.MR
+import tachiyomi.presentation.core.components.miuix.AlertDialog
+import tachiyomi.presentation.core.components.miuix.DialogAction
 import tachiyomi.presentation.core.i18n.stringResource
 
 @Composable
@@ -13,22 +12,21 @@ fun UpdatesDeleteConfirmationDialog(
     onConfirm: () -> Unit,
 ) {
     AlertDialog(
-        text = {
-            Text(text = stringResource(MR.strings.confirm_delete_chapters))
-        },
+        summary = stringResource(MR.strings.confirm_delete_chapters),
         onDismissRequest = onDismissRequest,
-        confirmButton = {
-            TextButton(onClick = {
-                onConfirm()
-                onDismissRequest()
-            }) {
-                Text(text = stringResource(MR.strings.action_ok))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismissRequest) {
-                Text(text = stringResource(MR.strings.action_cancel))
-            }
-        },
+        actions = listOf(
+            DialogAction(
+                text = stringResource(MR.strings.action_cancel),
+                onClick = onDismissRequest,
+            ),
+            DialogAction(
+                text = stringResource(MR.strings.action_ok),
+                onClick = {
+                    onConfirm()
+                    onDismissRequest()
+                },
+                primary = true,
+            ),
+        ),
     )
 }

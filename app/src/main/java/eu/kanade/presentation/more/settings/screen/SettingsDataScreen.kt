@@ -5,22 +5,12 @@ import android.net.Uri
 import androidx.activity.compose.ManagedActivityResultLauncher
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MultiChoiceSegmentedButtonRow
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.Text
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.ReadOnlyComposable
@@ -31,10 +21,10 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import com.hippo.unifile.UniFile
 import eu.kanade.presentation.more.settings.Preference
@@ -69,9 +59,16 @@ import tachiyomi.domain.backup.service.BackupPreferences
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.storage.service.StoragePreferences
 import tachiyomi.i18n.MR
-import tachiyomi.presentation.core.components.material.TextButton
+import tachiyomi.presentation.core.components.miuix.AlertDialog
+import tachiyomi.presentation.core.components.miuix.Button
+import tachiyomi.presentation.core.components.miuix.DialogAction
+import tachiyomi.presentation.core.components.miuix.IconButton
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.preference.CheckboxLocation
+import top.yukonga.miuix.kmp.preference.CheckboxPreference
 
 @Serializable
 data object SettingsDataScreen : SearchableSettings {
@@ -211,24 +208,21 @@ data object SettingsDataScreen : SearchableSettings {
                 ) {
                     BasePreferenceWidget(
                         subcomponent = {
-                            MultiChoiceSegmentedButtonRow(
+                            Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(intrinsicSize = IntrinsicSize.Min)
                                     .padding(horizontal = PrefsHorizontalPadding),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
-                                SegmentedButton(
-                                    modifier = Modifier.fillMaxHeight(),
-                                    checked = false,
-                                    onCheckedChange = { navigator.push(CreateBackupRoute) },
-                                    shape = SegmentedButtonDefaults.itemShape(0, 2),
+                                Button(
+                                    modifier = Modifier.weight(1f),
+                                    onClick = { navigator.push(CreateBackupRoute) },
                                 ) {
                                     Text(stringResource(MR.strings.pref_create_backup))
                                 }
-                                SegmentedButton(
-                                    modifier = Modifier.fillMaxHeight(),
-                                    checked = false,
-                                    onCheckedChange = {
+                                Button(
+                                    modifier = Modifier.weight(1f),
+                                    onClick = {
                                         scope.launch {
                                             if (!BackupRestoreWorker.isRunning(context.workManager)) {
                                                 if (DeviceUtil.isMiui && DeviceUtil.isMiuiOptimizationDisabled()) {
@@ -240,7 +234,6 @@ data object SettingsDataScreen : SearchableSettings {
                                             }
                                         }
                                     },
-                                    shape = SegmentedButtonDefaults.itemShape(1, 2),
                                 ) {
                                     Text(stringResource(MR.strings.pref_restore_backup))
                                 }
@@ -267,8 +260,8 @@ data object SettingsDataScreen : SearchableSettings {
                     },
                 ),
                 Preference.PreferenceItem.InfoPreference(
-                    stringResource(MR.strings.backup_info) + "\n\n" +
-                        stringResource(MR.strings.last_auto_backup_info, relativeTimeSpanString(lastAutoBackup)),
+                    title = stringResource(MR.strings.backup_info),
+                    subtitle = stringResource(MR.strings.last_auto_backup_info, relativeTimeSpanString(lastAutoBackup)),
                 ),
             ),
         )
@@ -402,14 +395,15 @@ data object SettingsDataScreen : SearchableSettings {
         var artistSelected by remember { mutableStateOf(options.includeArtist) }
 
         AlertDialog(
+            fullWidthContent = true,
             onDismissRequest = onDismissRequest,
-            title = {
-                Text(text = stringResource(MR.strings.migration_dialog_what_to_include))
-            },
-            text = {
-                Column {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(
+            title = stringResource(MR.strings.migration_dialog_what_to_include),
+            content = {
+                LazyColumn(Modifier.weight(1f, fill = false)) {
+                    item {
+                        CheckboxPreference(
+                            checkboxLocation = CheckboxLocation.End,
+                            title = stringResource(MR.strings.title),
                             checked = titleSelected,
                             onCheckedChange = { checked ->
                                 titleSelected = checked
@@ -419,30 +413,34 @@ data object SettingsDataScreen : SearchableSettings {
                                 }
                             },
                         )
-                        Text(text = stringResource(MR.strings.title))
                     }
-
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(
+                    item {
+                        CheckboxPreference(
+                            checkboxLocation = CheckboxLocation.End,
+                            title = stringResource(MR.strings.author),
                             checked = authorSelected,
                             onCheckedChange = { authorSelected = it },
                             enabled = titleSelected,
                         )
-                        Text(text = stringResource(MR.strings.author))
                     }
-
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(
+                    item {
+                        CheckboxPreference(
+                            checkboxLocation = CheckboxLocation.End,
+                            title = stringResource(MR.strings.artist),
                             checked = artistSelected,
                             onCheckedChange = { artistSelected = it },
                             enabled = titleSelected,
                         )
-                        Text(text = stringResource(MR.strings.artist))
                     }
                 }
             },
-            confirmButton = {
-                TextButton(
+            actions = listOf(
+                DialogAction(
+                    text = stringResource(MR.strings.action_cancel),
+                    onClick = onDismissRequest,
+                ),
+                DialogAction(
+                    text = stringResource(MR.strings.action_save),
                     onClick = {
                         onConfirm(
                             ExportOptions(
@@ -453,15 +451,9 @@ data object SettingsDataScreen : SearchableSettings {
                         )
                         onDismissRequest()
                     },
-                ) {
-                    Text(text = stringResource(MR.strings.action_save))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = onDismissRequest) {
-                    Text(text = stringResource(MR.strings.action_cancel))
-                }
-            },
+                    primary = true,
+                ),
+            ),
         )
     }
 }

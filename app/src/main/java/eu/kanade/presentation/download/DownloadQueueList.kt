@@ -15,14 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.ListItemDefaults
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -44,6 +36,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import eu.kanade.presentation.components.DropdownMenu
+import eu.kanade.presentation.components.DropdownMenuItem
 import eu.kanade.tachiyomi.data.download.model.Download
 import eu.kanade.tachiyomi.source.model.Page
 import eu.kanade.tachiyomi.ui.download.DownloadQueueSection
@@ -60,7 +53,14 @@ import sh.calvin.reorderable.rememberScroller
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.ListGroupHeader
 import tachiyomi.presentation.core.components.material.padding
+import tachiyomi.presentation.core.components.miuix.IconButton
+import tachiyomi.presentation.core.components.miuix.LinearProgressIndicator
+import tachiyomi.presentation.core.components.miuix.ListItemDefaults
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.MihonTheme
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.Surface
+import top.yukonga.miuix.kmp.basic.Text
 
 @Composable
 fun DownloadQueueList(
@@ -278,12 +278,12 @@ private fun ReorderableCollectionItemScope.DownloadQueueHeader(
     onDragStopped: () -> Unit,
 ) {
     Surface(
-        modifier = Modifier.padding(top = MaterialTheme.padding.small),
+        modifier = Modifier.padding(top = MihonTheme.padding.small),
         color = listItemContainerColor(isDragging),
         shadowElevation = listItemElevation(isDragging),
     ) {
         Row(
-            modifier = Modifier.padding(end = MaterialTheme.padding.small),
+            modifier = Modifier.padding(end = MihonTheme.padding.small),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             ListGroupHeader(
@@ -319,8 +319,8 @@ private fun ReorderableCollectionItemScope.DownloadQueueItem(
     ) {
         Row(
             modifier = Modifier.padding(
-                start = MaterialTheme.padding.small,
-                end = MaterialTheme.padding.extraSmall,
+                start = MihonTheme.padding.small,
+                end = MihonTheme.padding.extraSmall,
             ),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -328,22 +328,22 @@ private fun ReorderableCollectionItemScope.DownloadQueueItem(
             Column(
                 modifier = Modifier
                     .weight(1f)
-                    .padding(vertical = MaterialTheme.padding.small),
-                verticalArrangement = Arrangement.spacedBy(MaterialTheme.padding.extraSmall),
+                    .padding(vertical = MihonTheme.padding.small),
+                verticalArrangement = Arrangement.spacedBy(MihonTheme.padding.extraSmall),
             ) {
-                Row(horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(MihonTheme.padding.small)) {
                     Text(
                         text = download.manga.title,
                         modifier = Modifier.weight(1f),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = MihonTheme.typography.bodyMedium,
                     )
                     progress?.let {
                         Text(
                             text = "${it.downloadedPages}/${it.pageCount}",
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            style = MaterialTheme.typography.bodySmall,
+                            color = MihonTheme.colorScheme.onSurfaceVariant,
+                            style = MihonTheme.typography.bodySmall,
                         )
                     }
                 }
@@ -351,13 +351,13 @@ private fun ReorderableCollectionItemScope.DownloadQueueItem(
                     text = download.chapter.name,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    style = MaterialTheme.typography.bodySmall,
+                    style = MihonTheme.typography.bodySmall,
                 )
                 LinearProgressIndicator(
                     progress = { animatedProgress },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(top = MaterialTheme.padding.extraSmall),
+                        .padding(top = MihonTheme.padding.extraSmall),
                 )
             }
             DownloadQueueItemMenu(
@@ -382,7 +382,7 @@ private fun ReorderableCollectionItemScope.DragHandle(onDragStarted: () -> Unit,
                 onDragStarted = { onDragStarted() },
                 onDragStopped = onDragStopped,
             )
-            .padding(MaterialTheme.padding.small),
+            .padding(MihonTheme.padding.small),
     )
 }
 
@@ -458,7 +458,7 @@ private fun DownloadQueueItemMenu(
 // A neutral lifted surface while dragged, rather than Material's tertiaryContainer list tint
 @Composable
 private fun listItemContainerColor(isDragging: Boolean): Color {
-    return if (isDragging) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.background
+    return if (isDragging) MihonTheme.colorScheme.surfaceContainerHigh else MihonTheme.colorScheme.background
 }
 
 @Composable

@@ -1,17 +1,12 @@
 package eu.kanade.presentation.manga.components
 
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.CircularWavyProgressIndicator
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.material3.WavyProgressIndicatorDefaults
-import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -29,6 +24,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import eu.kanade.presentation.components.DropdownMenu
+import eu.kanade.presentation.components.DropdownMenuItem
 import eu.kanade.tachiyomi.data.download.model.Download
 import mihon.icons.custommaterialsymbols.CustomMaterialSymbols
 import mihon.icons.custommaterialsymbols.rounded.DownloadArrow
@@ -38,8 +34,12 @@ import mihon.icons.materialsymbols.rounded.Error
 import mihon.icons.materialsymbols.roundedfilled.CheckCircle
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.IconButtonTokens
+import tachiyomi.presentation.core.components.miuix.CircularProgressIndicator
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.MihonTheme
 import tachiyomi.presentation.core.util.secondaryItemAlpha
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.Text
 
 enum class ChapterDownloadAction {
     START,
@@ -104,7 +104,7 @@ private fun NotDownloadedIndicator(
             imageVector = CustomMaterialSymbols.Rounded.DownloadCircle,
             contentDescription = stringResource(MR.strings.manga_download),
             modifier = Modifier.size(IndicatorSize),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            tint = MihonTheme.colorScheme.onSurfaceVariant,
         )
     }
 }
@@ -129,38 +129,31 @@ private fun DownloadingIndicator(
             ),
         contentAlignment = Alignment.Center,
     ) {
-        val color = MaterialTheme.colorScheme.onSurfaceVariant
+        val color = MihonTheme.colorScheme.onSurfaceVariant
         val trackColor = color.copy(alpha = TRACK_ALPHA)
         val stroke = Stroke(width = with(LocalDensity.current) { IndicatorStrokeWidth.toPx() }, cap = StrokeCap.Round)
         val downloadProgress = downloadProgressProvider()
         val indeterminate = downloadState == Download.State.QUEUE ||
             (downloadState == Download.State.DOWNLOADING && downloadProgress == 0)
         if (indeterminate) {
-            CircularWavyProgressIndicator(
+            CircularProgressIndicator(
                 modifier = IndicatorModifier,
                 color = color,
                 trackColor = Color.Transparent,
-                stroke = stroke,
-                trackStroke = stroke,
-                // Only an active download waves, so a queued one reads as waiting
-                amplitude = if (downloadState == Download.State.DOWNLOADING) INDICATOR_AMPLITUDE else 0f,
-                wavelength = IndicatorWavelength,
+                strokeWidth = IndicatorStrokeWidth,
             )
         } else {
             val animatedProgress by animateFloatAsState(
                 targetValue = downloadProgress / 100f,
-                animationSpec = WavyProgressIndicatorDefaults.ProgressAnimationSpec,
+                animationSpec = tween(durationMillis = 1000),
                 label = "progress",
             )
-            CircularWavyProgressIndicator(
+            CircularProgressIndicator(
                 progress = { animatedProgress },
                 modifier = IndicatorModifier,
                 color = color,
                 trackColor = trackColor,
-                stroke = stroke,
-                trackStroke = stroke,
-                amplitude = { WavyProgressIndicatorDefaults.indicatorAmplitude(it) * INDICATOR_AMPLITUDE },
-                wavelength = IndicatorWavelength,
+                strokeWidth = IndicatorStrokeWidth,
             )
         }
         DropdownMenu(expanded = isMenuExpanded, onDismissRequest = { isMenuExpanded = false }) {
@@ -210,7 +203,7 @@ private fun DownloadedIndicator(
             imageVector = MaterialSymbols.RoundedFilled.CheckCircle,
             contentDescription = null,
             modifier = Modifier.size(IndicatorSize),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            tint = MihonTheme.colorScheme.onSurfaceVariant,
         )
         DropdownMenu(expanded = isMenuExpanded, onDismissRequest = { isMenuExpanded = false }) {
             DropdownMenuItem(
@@ -245,7 +238,7 @@ private fun ErrorIndicator(
             imageVector = MaterialSymbols.Rounded.Error,
             contentDescription = stringResource(MR.strings.chapter_error),
             modifier = Modifier.size(IndicatorSize),
-            tint = MaterialTheme.colorScheme.error,
+            tint = MihonTheme.colorScheme.error,
         )
     }
 }
@@ -264,16 +257,11 @@ private fun Modifier.commonClickable(
     onClick = onClick,
     role = Role.Button,
     interactionSource = null,
-    indication = ripple(
-        bounded = false,
-        radius = IconButtonTokens.StateLayerSize / 2,
-    ),
+    indication = null,
 )
 
 private val IndicatorSize = 26.dp
 private val IndicatorPadding = 1.dp
-private val IndicatorWavelength = 7.dp
-private const val INDICATOR_AMPLITUDE = 0.6f
 private const val TRACK_ALPHA = 0.25f
 
 private val IndicatorStrokeWidth = 2.dp

@@ -6,8 +6,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.navigation3.runtime.result.LocalResultEventBus
-import androidx.navigation3.runtime.result.ResultEffect
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.presentation.updates.UpdateScreen
 import eu.kanade.presentation.updates.UpdatesDeleteConfirmationDialog
@@ -20,7 +18,9 @@ import eu.kanade.tachiyomi.ui.updates.UpdatesViewModel.Event
 import kotlinx.coroutines.flow.collectLatest
 import mihon.core.navigation.DownloadQueueRoute
 import mihon.core.navigation.LocalNavigator
+import mihon.core.navigation.LocalResultEventBus
 import mihon.core.navigation.MangaRoute
+import mihon.core.navigation.ResultEffect
 import mihon.core.navigation.UpcomingRoute
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.i18n.MR

@@ -2,15 +2,14 @@ package eu.kanade.presentation.more.settings.widget
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MultiChoiceSegmentedButtonRow
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import eu.kanade.domain.ui.model.ThemeMode
 import tachiyomi.i18n.MR
+import tachiyomi.presentation.core.components.miuix.MiuixTabItem
+import tachiyomi.presentation.core.components.miuix.MiuixTabRow
 import tachiyomi.presentation.core.i18n.stringResource
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 private val options = mapOf(
     ThemeMode.SYSTEM to MR.strings.theme_system,
@@ -25,24 +24,14 @@ internal fun AppThemeModePreferenceWidget(
 ) {
     BasePreferenceWidget(
         subcomponent = {
-            MultiChoiceSegmentedButtonRow(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = PrefsHorizontalPadding),
-            ) {
-                options.entries.forEachIndexed { index, (mode, labelRes) ->
-                    SegmentedButton(
-                        checked = mode == value,
-                        onCheckedChange = { onItemClick(mode) },
-                        shape = SegmentedButtonDefaults.itemShape(
-                            index,
-                            options.size,
-                        ),
-                    ) {
-                        Text(stringResource(labelRes))
-                    }
-                }
-            }
+            val entries = options.entries.toList()
+            MiuixTabRow(
+                items = entries.map { (_, labelRes) -> MiuixTabItem(stringResource(labelRes)) },
+                selectedTabIndex = entries.indexOfFirst { it.key == value },
+                onTabSelected = { onItemClick(entries[it].key) },
+                modifier = Modifier.padding(horizontal = PrefsHorizontalPadding),
+                containerColor = MiuixTheme.colorScheme.surfaceContainerHigh,
+            )
         },
     )
 }

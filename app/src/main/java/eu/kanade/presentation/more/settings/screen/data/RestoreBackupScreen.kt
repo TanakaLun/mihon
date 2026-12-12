@@ -7,8 +7,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.collectAsState
@@ -49,6 +47,8 @@ import tachiyomi.presentation.core.components.SectionCard
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.MihonTheme
+import top.yukonga.miuix.kmp.basic.Text
 
 @Composable
 fun RestoreBackupScreen(uri: String) {
@@ -110,8 +110,8 @@ private fun LazyListScope.errorMessageItem(
     item {
         SectionCard {
             Column(
-                modifier = Modifier.padding(horizontal = MaterialTheme.padding.medium),
-                verticalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
+                modifier = Modifier.padding(horizontal = MihonTheme.padding.medium),
+                verticalArrangement = Arrangement.spacedBy(MihonTheme.padding.small),
             ) {
                 val msg = buildAnnotatedString {
                     when (error) {

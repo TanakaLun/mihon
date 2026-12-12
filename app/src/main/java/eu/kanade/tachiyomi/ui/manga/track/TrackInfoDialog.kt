@@ -1,26 +1,8 @@
 package eu.kanade.tachiyomi.ui.manga.track
 
 import android.content.Context
-import androidx.compose.animation.SizeTransform
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.systemBars
-import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SelectableDates
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
@@ -29,17 +11,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLocale
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
-import androidx.navigation3.runtime.NavKey
-import androidx.navigation3.runtime.entryProvider
-import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import dev.icerock.moko.resources.StringResource
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Assisted
@@ -90,8 +66,6 @@ import mihon.core.navigation.LocalNavigator
 import mihon.core.navigation.Navigator
 import mihon.core.navigation.NavigatorDisplay
 import mihon.core.navigation.rememberNavigator
-import mihon.icons.materialsymbols.MaterialSymbols
-import mihon.icons.materialsymbols.roundedfilled.Delete
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.manga.interactor.GetManga
@@ -100,10 +74,13 @@ import tachiyomi.domain.track.interactor.DeleteTrack
 import tachiyomi.domain.track.interactor.GetTracks
 import tachiyomi.domain.track.model.Track
 import tachiyomi.i18n.MR
-import tachiyomi.presentation.core.components.LabeledCheckbox
-import tachiyomi.presentation.core.components.material.AlertDialogContent
-import tachiyomi.presentation.core.components.material.padding
+import tachiyomi.presentation.core.components.miuix.DialogAction
+import tachiyomi.presentation.core.components.miuix.SheetDialogContent
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.SelectableDates
+import top.yukonga.miuix.kmp.nav.core.NavKey
+import top.yukonga.miuix.kmp.nav.transition.NavTransitions
+import top.yukonga.miuix.kmp.preference.CheckboxPreference
 import kotlin.time.Clock
 import kotlin.time.Instant
 
@@ -676,52 +653,23 @@ fun TrackDateRemoverScreen(
     val viewModel = assistedMetroViewModel<TrackDateRemoverViewModel, TrackDateRemoverViewModel.Factory> {
         create(track = track, trackerId = serviceId, start = start)
     }
-    AlertDialogContent(
-        modifier = Modifier.windowInsetsPadding(WindowInsets.systemBars),
-        icon = {
-            Icon(
-                imageVector = MaterialSymbols.RoundedFilled.Delete,
-                contentDescription = null,
+    SheetDialogContent(
+        title = stringResource(MR.strings.track_remove_date_conf_title),
+        summary = if (start) {
+            stringResource(
+                MR.strings.track_remove_start_date_conf_text,
+                viewModel.getServiceName(),
             )
+        } else {
+            stringResource(MR.strings.track_remove_finish_date_conf_text, viewModel.getServiceName())
         },
-        title = {
-            Text(
-                text = stringResource(MR.strings.track_remove_date_conf_title),
-                textAlign = TextAlign.Center,
-            )
-        },
-        text = {
-            val serviceName = viewModel.getServiceName()
-            Text(
-                text = if (start) {
-                    stringResource(MR.strings.track_remove_start_date_conf_text, serviceName)
-                } else {
-                    stringResource(MR.strings.track_remove_finish_date_conf_text, serviceName)
-                },
-            )
-        },
-        buttons = {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small, Alignment.End),
-            ) {
-                TextButton(onClick = navigator::pop) {
-                    Text(text = stringResource(MR.strings.action_cancel))
-                }
-                FilledTonalButton(
-                    onClick = {
-                        viewModel.removeDate()
-                        navigator.popTo { it is TrackInfoDialogHomeRoute }
-                    },
-                    colors = ButtonDefaults.filledTonalButtonColors(
-                        containerColor = MaterialTheme.colorScheme.errorContainer,
-                        contentColor = MaterialTheme.colorScheme.onErrorContainer,
-                    ),
-                ) {
-                    Text(text = stringResource(MR.strings.action_remove))
-                }
-            }
-        },
+        actions = listOf(
+            DialogAction(text = stringResource(MR.strings.action_cancel), onClick = navigator::pop),
+            DialogAction(text = stringResource(MR.strings.action_remove), primary = true, onClick = {
+                viewModel.removeDate()
+                navigator.popTo { it is TrackInfoDialogHomeRoute }
+            }),
+        ),
     )
 }
 
@@ -897,63 +845,33 @@ fun TrackerRemoveScreen(
     }
     val serviceName = viewModel.getName()
     var removeRemoteTrack by remember { mutableStateOf(false) }
-    AlertDialogContent(
-        modifier = Modifier.windowInsetsPadding(WindowInsets.systemBars),
-        icon = {
-            Icon(
-                imageVector = MaterialSymbols.RoundedFilled.Delete,
-                contentDescription = null,
-            )
-        },
-        title = {
-            Text(
-                text = stringResource(MR.strings.track_delete_title, serviceName),
-                textAlign = TextAlign.Center,
-            )
-        },
-        text = {
-            Column(
-                verticalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
-            ) {
-                Text(
-                    text = stringResource(MR.strings.track_delete_text, serviceName),
-                )
-
-                if (viewModel.isDeletable()) {
-                    LabeledCheckbox(
-                        label = stringResource(MR.strings.track_delete_remote_text, serviceName),
-                        checked = removeRemoteTrack,
-                        onCheckedChange = { removeRemoteTrack = it },
-                    )
-                }
-            }
-        },
-        buttons = {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(
-                    MaterialTheme.padding.small,
-                    Alignment.End,
-                ),
-            ) {
-                TextButton(onClick = navigator::pop) {
-                    Text(text = stringResource(MR.strings.action_cancel))
-                }
-                FilledTonalButton(
-                    onClick = {
-                        viewModel.unregisterTracking(serviceId)
-                        if (removeRemoteTrack) viewModel.deleteMangaFromService()
-                        navigator.pop()
-                    },
-                    colors = ButtonDefaults.filledTonalButtonColors(
-                        containerColor = MaterialTheme.colorScheme.errorContainer,
-                        contentColor = MaterialTheme.colorScheme.onErrorContainer,
+    SheetDialogContent(
+        title = stringResource(MR.strings.track_delete_title, serviceName),
+        summary = stringResource(MR.strings.track_delete_text, serviceName),
+        content = {
+            if (viewModel.isDeletable()) {
+                CheckboxPreference(
+                    title = stringResource(
+                        MR.strings.track_delete_remote_text,
+                        serviceName,
                     ),
-                ) {
-                    Text(text = stringResource(MR.strings.action_ok))
-                }
+                    checked = removeRemoteTrack,
+                    onCheckedChange = {
+                        removeRemoteTrack =
+                            it
+                    },
+                    insideMargin = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+                )
             }
         },
+        actions = listOf(
+            DialogAction(text = stringResource(MR.strings.action_cancel), onClick = navigator::pop),
+            DialogAction(text = stringResource(MR.strings.action_ok), primary = true, onClick = {
+                viewModel.unregisterTracking(serviceId)
+                if (removeRemoteTrack) viewModel.deleteMangaFromService()
+                navigator.pop()
+            }),
+        ),
     )
 }
 
@@ -1011,44 +929,33 @@ fun TrackInfoDialog(
         ) {
             NavigatorDisplay(
                 navigator = sheetNavigator,
-                sizeTransform = SizeTransform(),
-                transitionSpec = { fade },
-                popTransitionSpec = { fade },
-                predictivePopTransitionSpec = { fade },
-                // Otherwise every picker reuses the first one's ViewModel, keyed only by class
-                entryDecorators = listOf(
-                    rememberSaveableStateHolderNavEntryDecorator(),
-                    rememberViewModelStoreNavEntryDecorator(),
-                ),
-                entryProvider = entryProvider {
-                    entry<TrackerRemoveRoute> { route ->
-                        TrackerRemoveScreen(route.mangaId, route.track, route.serviceId)
-                    }
-                    entry<TrackerSearchRoute> { route ->
-                        TrackerSearchScreen(route.mangaId, route.initialQuery, route.currentUrl, route.serviceId)
-                    }
-                    entry<TrackChapterSelectorRoute> { route ->
-                        TrackChapterSelectorScreen(route.track, route.serviceId)
-                    }
-                    entry<TrackDateRemoverRoute> { route ->
-                        TrackDateRemoverScreen(route.track, route.serviceId, route.start)
-                    }
-                    entry<TrackDateSelectorRoute> { route ->
-                        TrackDateSelectorScreen(route.track, route.serviceId, route.start)
-                    }
-                    entry<TrackInfoDialogHomeRoute> { route ->
-                        TrackInfoDialogHomeScreen(route.mangaId, route.mangaTitle, route.sourceId)
-                    }
-                    entry<TrackScoreSelectorRoute> { route ->
-                        TrackScoreSelectorScreen(route.track, route.serviceId)
-                    }
-                    entry<TrackStatusSelectorRoute> { route ->
-                        TrackStatusSelectorScreen(route.track, route.serviceId)
-                    }
-                },
-            )
+                transition = NavTransitions.None,
+            ) {
+                entry<TrackerRemoveRoute> { route ->
+                    TrackerRemoveScreen(route.mangaId, route.track, route.serviceId)
+                }
+                entry<TrackerSearchRoute> { route ->
+                    TrackerSearchScreen(route.mangaId, route.initialQuery, route.currentUrl, route.serviceId)
+                }
+                entry<TrackChapterSelectorRoute> { route ->
+                    TrackChapterSelectorScreen(route.track, route.serviceId)
+                }
+                entry<TrackDateRemoverRoute> { route ->
+                    TrackDateRemoverScreen(route.track, route.serviceId, route.start)
+                }
+                entry<TrackDateSelectorRoute> { route ->
+                    TrackDateSelectorScreen(route.track, route.serviceId, route.start)
+                }
+                entry<TrackInfoDialogHomeRoute> { route ->
+                    TrackInfoDialogHomeScreen(route.mangaId, route.mangaTitle, route.sourceId)
+                }
+                entry<TrackScoreSelectorRoute> { route ->
+                    TrackScoreSelectorScreen(route.track, route.serviceId)
+                }
+                entry<TrackStatusSelectorRoute> { route ->
+                    TrackStatusSelectorScreen(route.track, route.serviceId)
+                }
+            }
         }
     }
 }
-
-private val fade = fadeIn(tween(220, delayMillis = 90)) togetherWith fadeOut(tween(90))

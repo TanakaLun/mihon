@@ -8,8 +8,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.paddingFromBaseline
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
@@ -25,7 +23,9 @@ import dev.icerock.moko.resources.StringResource
 import tachiyomi.presentation.core.components.ActionButton
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.MihonTheme
 import tachiyomi.presentation.core.util.secondaryItemAlpha
+import top.yukonga.miuix.kmp.basic.Text
 import kotlin.random.Random
 
 data class EmptyScreenAction(
@@ -66,7 +66,7 @@ fun EmptyScreen(
             Text(
                 text = face,
                 modifier = Modifier.secondaryItemAlpha(),
-                style = MaterialTheme.typography.displayMedium,
+                style = MihonTheme.typography.displayMedium,
             )
         }
 
@@ -75,7 +75,7 @@ fun EmptyScreen(
             modifier = Modifier
                 .paddingFromBaseline(top = 24.dp)
                 .secondaryItemAlpha(),
-            style = MaterialTheme.typography.bodyMedium,
+            style = MihonTheme.typography.bodyMedium,
             textAlign = TextAlign.Center,
         )
 
@@ -83,7 +83,7 @@ fun EmptyScreen(
             Row(
                 modifier = Modifier
                     .padding(top = 24.dp),
-                horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
+                horizontalArrangement = Arrangement.spacedBy(MihonTheme.padding.small),
             ) {
                 actions.fastForEach {
                     ActionButton(

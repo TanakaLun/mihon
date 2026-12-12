@@ -3,10 +3,6 @@ package eu.kanade.presentation.reader
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -23,7 +19,10 @@ import mihon.icons.materialsymbols.rounded.Share
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.ActionButton
 import tachiyomi.presentation.core.components.material.padding
+import tachiyomi.presentation.core.components.miuix.AlertDialog
+import tachiyomi.presentation.core.components.miuix.DialogAction
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.MihonTheme
 
 @Composable
 fun ReaderPageActionsDialog(
@@ -37,7 +36,7 @@ fun ReaderPageActionsDialog(
     AdaptiveSheet(onDismissRequest = onDismissRequest) {
         Row(
             modifier = Modifier.padding(vertical = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
+            horizontalArrangement = Arrangement.spacedBy(MihonTheme.padding.small),
         ) {
             ActionButton(
                 modifier = Modifier.weight(1f),
@@ -92,19 +91,18 @@ private fun SetCoverDialog(
     onDismiss: () -> Unit,
 ) {
     AlertDialog(
-        text = {
-            Text(stringResource(MR.strings.confirm_set_image_as_cover))
-        },
-        confirmButton = {
-            TextButton(onClick = onConfirm) {
-                Text(stringResource(MR.strings.action_ok))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(MR.strings.action_cancel))
-            }
-        },
+        summary = stringResource(MR.strings.confirm_set_image_as_cover),
         onDismissRequest = onDismiss,
+        actions = listOf(
+            DialogAction(
+                text = stringResource(MR.strings.action_cancel),
+                onClick = onDismiss,
+            ),
+            DialogAction(
+                text = stringResource(MR.strings.action_ok),
+                onClick = onConfirm,
+                primary = true,
+            ),
+        ),
     )
 }

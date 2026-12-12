@@ -9,9 +9,6 @@ import android.view.View
 import android.widget.EditText
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.LocalTextStyle
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionContext
 import androidx.compose.runtime.CompositionLocalProvider
@@ -29,6 +26,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import mihon.app.di.appGraph
+import tachiyomi.presentation.core.theme.LocalTextStyle
+import tachiyomi.presentation.core.theme.MihonTheme
+import top.yukonga.miuix.kmp.theme.LocalContentColor
 
 inline fun ComponentActivity.setComposeContent(
     parent: CompositionContext? = null,
@@ -37,8 +37,8 @@ inline fun ComponentActivity.setComposeContent(
     setContent(parent) {
         TachiyomiTheme {
             CompositionLocalProvider(
-                LocalTextStyle provides MaterialTheme.typography.bodySmall,
-                LocalContentColor provides MaterialTheme.colorScheme.onBackground,
+                LocalTextStyle provides MihonTheme.typography.bodySmall,
+                LocalContentColor provides MihonTheme.colorScheme.onBackground,
                 LocalMetroViewModelFactory provides appGraph.viewModelFactory,
                 LocalUriHandler provides remember { ToastingUriHandler(this) },
             ) {
@@ -55,8 +55,8 @@ fun ComposeView.setComposeContent(
     setContent {
         TachiyomiTheme {
             CompositionLocalProvider(
-                LocalTextStyle provides MaterialTheme.typography.bodySmall,
-                LocalContentColor provides MaterialTheme.colorScheme.onBackground,
+                LocalTextStyle provides MihonTheme.typography.bodySmall,
+                LocalContentColor provides MihonTheme.colorScheme.onBackground,
                 LocalUriHandler provides remember { ToastingUriHandler(context) },
             ) {
                 content()

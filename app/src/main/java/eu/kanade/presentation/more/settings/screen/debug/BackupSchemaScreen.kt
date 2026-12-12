@@ -3,10 +3,10 @@ package eu.kanade.presentation.more.settings.screen.debug
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
@@ -20,8 +20,10 @@ import mihon.core.navigation.LocalNavigator
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.ContentCopy
 import tachiyomi.i18n.MR
+import tachiyomi.presentation.core.components.LocalTopAppBarScrollBehavior
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
+import top.yukonga.miuix.kmp.basic.Text
 
 @Composable
 fun BackupSchemaScreen() {
@@ -52,9 +54,11 @@ fun BackupSchemaScreen() {
             )
         },
     ) { contentPadding ->
+        val scrollBehavior = LocalTopAppBarScrollBehavior.current
         Text(
             text = schema,
             modifier = Modifier
+                .then(scrollBehavior?.let { Modifier.nestedScroll(it.nestedScrollConnection) } ?: Modifier)
                 .verticalScroll(rememberScrollState())
                 .padding(contentPadding)
                 .padding(16.dp),

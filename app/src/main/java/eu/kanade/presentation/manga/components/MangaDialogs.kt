@@ -1,14 +1,9 @@
 package eu.kanade.presentation.manga.components
 
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -26,8 +21,12 @@ import tachiyomi.domain.manga.interactor.FetchInterval
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.WheelTextPicker
 import tachiyomi.presentation.core.components.material.padding
+import tachiyomi.presentation.core.components.miuix.AlertDialog
+import tachiyomi.presentation.core.components.miuix.DialogAction
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.MihonTheme
+import top.yukonga.miuix.kmp.basic.Text
 import kotlin.math.absoluteValue
 import kotlin.time.Clock
 import kotlin.time.Instant
@@ -39,27 +38,22 @@ fun DeleteChaptersDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismissRequest,
-        dismissButton = {
-            TextButton(onClick = onDismissRequest) {
-                Text(text = stringResource(MR.strings.action_cancel))
-            }
-        },
-        confirmButton = {
-            TextButton(
+        title = stringResource(MR.strings.are_you_sure),
+        summary = stringResource(MR.strings.confirm_delete_chapters),
+        actions = listOf(
+            DialogAction(
+                text = stringResource(MR.strings.action_cancel),
+                onClick = onDismissRequest,
+            ),
+            DialogAction(
+                text = stringResource(MR.strings.action_ok),
                 onClick = {
                     onDismissRequest()
                     onConfirm()
                 },
-            ) {
-                Text(text = stringResource(MR.strings.action_ok))
-            }
-        },
-        title = {
-            Text(text = stringResource(MR.strings.are_you_sure))
-        },
-        text = {
-            Text(text = stringResource(MR.strings.confirm_delete_chapters))
-        },
+                primary = true,
+            ),
+        ),
     )
 }
 
@@ -83,71 +77,70 @@ fun SetIntervalDialog(
 
     AlertDialog(
         onDismissRequest = onDismissRequest,
-        title = { Text(stringResource(MR.strings.pref_library_update_smart_update)) },
-        text = {
-            Column {
-                if (nextUpdateDays != null && nextUpdateDays >= 0 && interval >= 0) {
-                    Text(
-                        stringResource(
-                            MR.strings.manga_interval_expected_update,
-                            pluralStringResource(
-                                MR.plurals.day,
-                                count = nextUpdateDays,
-                                nextUpdateDays,
-                            ),
-                            pluralStringResource(
-                                MR.plurals.day,
-                                count = interval.absoluteValue,
-                                interval.absoluteValue,
-                            ),
+        title = stringResource(MR.strings.pref_library_update_smart_update),
+        content = {
+            if (nextUpdateDays != null && nextUpdateDays >= 0 && interval >= 0) {
+                Text(
+                    stringResource(
+                        MR.strings.manga_interval_expected_update,
+                        pluralStringResource(
+                            MR.plurals.day,
+                            count = nextUpdateDays,
+                            nextUpdateDays,
                         ),
-                    )
-                } else {
-                    Text(
-                        stringResource(MR.strings.manga_interval_expected_update_null),
-                    )
-                }
-                Spacer(Modifier.height(MaterialTheme.padding.small))
+                        pluralStringResource(
+                            MR.plurals.day,
+                            count = interval.absoluteValue,
+                            interval.absoluteValue,
+                        ),
+                    ),
+                )
+            } else {
+                Text(
+                    stringResource(MR.strings.manga_interval_expected_update_null),
+                )
+            }
+            Spacer(Modifier.height(MihonTheme.padding.small))
 
-                if (onValueChanged != null && (!isReleaseBuildType)) {
-                    Text(stringResource(MR.strings.manga_interval_custom_amount))
+            if (onValueChanged != null && (!isReleaseBuildType)) {
+                Text(stringResource(MR.strings.manga_interval_custom_amount))
 
-                    BoxWithConstraints(
-                        modifier = Modifier.fillMaxWidth(),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        val size = DpSize(width = maxWidth / 2, height = 128.dp)
-                        val items = (0..FetchInterval.MAX_INTERVAL)
-                            .map {
-                                if (it == 0) {
-                                    stringResource(MR.strings.label_default)
-                                } else {
-                                    it.toString()
-                                }
+                BoxWithConstraints(
+                    modifier = Modifier.fillMaxWidth(),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    val size = DpSize(width = maxWidth / 2, height = 128.dp)
+                    val items = (0..FetchInterval.MAX_INTERVAL)
+                        .map {
+                            if (it == 0) {
+                                stringResource(MR.strings.label_default)
+                            } else {
+                                it.toString()
                             }
+                        }
 
-                        WheelTextPicker(
-                            items = items,
-                            size = size,
-                            startIndex = selectedInterval,
-                            onSelectionChanged = { selectedInterval = it },
-                        )
-                    }
+                    WheelTextPicker(
+                        items = items,
+                        size = size,
+                        startIndex = selectedInterval,
+                        onSelectionChanged = { selectedInterval = it },
+                    )
                 }
             }
         },
-        dismissButton = {
-            TextButton(onClick = onDismissRequest) {
-                Text(text = stringResource(MR.strings.action_cancel))
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = {
-                onValueChanged?.invoke(selectedInterval)
-                onDismissRequest()
-            }) {
-                Text(text = stringResource(MR.strings.action_ok))
-            }
-        },
+        actions = listOf(
+            DialogAction(
+                text = stringResource(MR.strings.action_cancel),
+                onClick = onDismissRequest,
+            ),
+            DialogAction(
+                text = stringResource(MR.strings.action_ok),
+                onClick = {
+                    onValueChanged?.invoke(selectedInterval)
+                    onDismissRequest()
+                },
+                primary = true,
+            ),
+        ),
     )
 }

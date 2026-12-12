@@ -10,14 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.appendInlineContent
-import androidx.compose.material3.CardColors
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedCard
-import androidx.compose.material3.ProvideTextStyle
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -39,9 +31,17 @@ import mihon.icons.materialsymbols.roundedfilled.Warning
 import tachiyomi.domain.chapter.model.Chapter
 import tachiyomi.domain.chapter.service.calculateChapterGap
 import tachiyomi.i18n.MR
+import tachiyomi.presentation.core.components.miuix.CardColors
+import tachiyomi.presentation.core.components.miuix.CardDefaults
+import tachiyomi.presentation.core.components.miuix.OutlinedCard
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.MihonTheme
+import tachiyomi.presentation.core.theme.ProvideTextStyle
 import tachiyomi.presentation.core.util.secondaryItemAlpha
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.Surface
+import top.yukonga.miuix.kmp.basic.Text
 
 @Composable
 fun ChapterTransition(
@@ -52,7 +52,7 @@ fun ChapterTransition(
     val currChapter = transition.from.chapter
     val goingToChapter = transition.to?.chapter
 
-    ProvideTextStyle(MaterialTheme.typography.bodyMedium) {
+    ProvideTextStyle(MihonTheme.typography.bodyMedium) {
         when (transition) {
             is ChapterTransition.Prev -> {
                 TransitionText(
@@ -156,13 +156,13 @@ private fun NoChapterNotification(
         ) {
             Icon(
                 imageVector = MaterialSymbols.Rounded.Info,
-                tint = MaterialTheme.colorScheme.primary,
+                tint = MihonTheme.colorScheme.primary,
                 contentDescription = null,
             )
 
             Text(
                 text = text,
-                style = MaterialTheme.typography.bodyMedium,
+                style = MihonTheme.typography.bodyMedium,
             )
         }
     }
@@ -184,13 +184,13 @@ private fun ChapterGapWarning(
         ) {
             Icon(
                 imageVector = MaterialSymbols.RoundedFilled.Warning,
-                tint = MaterialTheme.colorScheme.error,
+                tint = MihonTheme.colorScheme.error,
                 contentDescription = null,
             )
 
             Text(
                 text = pluralStringResource(MR.plurals.missing_chapters_warning, count = gapCount, gapCount),
-                style = MaterialTheme.typography.bodyMedium,
+                style = MihonTheme.typography.bodyMedium,
             )
         }
     }
@@ -204,7 +204,7 @@ private fun ChapterHeaderText(
     Text(
         text = text,
         modifier = modifier,
-        style = MaterialTheme.typography.titleMedium,
+        style = MihonTheme.typography.titleMedium,
     )
 }
 
@@ -232,7 +232,7 @@ private fun ChapterText(
             fontSize = 20.sp,
             maxLines = 5,
             overflow = TextOverflow.Ellipsis,
-            style = MaterialTheme.typography.titleLarge,
+            style = MihonTheme.typography.titleLarge,
             inlineContent = mapOf(
                 DOWNLOADED_ICON_ID to InlineTextContent(
                     Placeholder(
@@ -257,7 +257,7 @@ private fun ChapterText(
                     .padding(top = 2.dp),
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
-                style = MaterialTheme.typography.bodySmall,
+                style = MihonTheme.typography.bodySmall,
             )
         }
     }
@@ -267,7 +267,7 @@ private val CardColor: CardColors
     @Composable
     get() = CardDefaults.outlinedCardColors(
         containerColor = Color.Transparent,
-        contentColor = MaterialTheme.colorScheme.onSurface,
+        contentColor = MihonTheme.colorScheme.onSurface,
     )
 
 private val VerticalSpacerSize = 24.dp

@@ -30,15 +30,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -66,6 +57,7 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.unit.dp
 import eu.kanade.presentation.components.DropdownMenu
+import eu.kanade.presentation.components.DropdownMenuItem
 import eu.kanade.presentation.manga.components.MangaCover
 import eu.kanade.presentation.theme.TachiyomiPreviewTheme
 import eu.kanade.tachiyomi.data.track.model.TrackSearch
@@ -77,15 +69,23 @@ import mihon.icons.materialsymbols.rounded.Close
 import mihon.icons.materialsymbols.roundedfilled.CheckCircle
 import mihon.icons.materialsymbols.roundedfilled.VisibilityOff
 import tachiyomi.i18n.MR
-import tachiyomi.presentation.core.components.ScrollbarLazyColumn
+import tachiyomi.presentation.core.components.FastScrollLazyColumn
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.components.material.padding
+import tachiyomi.presentation.core.components.miuix.Button
+import tachiyomi.presentation.core.components.miuix.ButtonDefaults
+import tachiyomi.presentation.core.components.miuix.IconButton
+import tachiyomi.presentation.core.components.miuix.TopAppBar
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.EmptyScreen
 import tachiyomi.presentation.core.screens.LoadingScreen
+import tachiyomi.presentation.core.theme.MihonTheme
 import tachiyomi.presentation.core.util.plus
 import tachiyomi.presentation.core.util.runOnEnterKeyPressed
 import tachiyomi.presentation.core.util.secondaryItemAlpha
+import top.yukonga.miuix.kmp.basic.HorizontalDivider
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.Text
 
 @Composable
 fun TrackerSearch(
@@ -114,7 +114,7 @@ fun TrackerSearch(
                             Icon(
                                 imageVector = MaterialSymbols.AutoMirroredRounded.ArrowBack,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                tint = MihonTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                     },
@@ -125,18 +125,18 @@ fun TrackerSearch(
                                 .fillMaxWidth()
                                 .focusRequester(focusRequester)
                                 .runOnEnterKeyPressed(action = dispatchQueryAndClearFocus),
-                            textStyle = MaterialTheme.typography.bodyLarge
-                                .copy(color = MaterialTheme.colorScheme.onSurface),
+                            textStyle = MihonTheme.typography.bodyLarge
+                                .copy(color = MihonTheme.colorScheme.onSurface),
                             lineLimits = TextFieldLineLimits.SingleLine,
                             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                             onKeyboardAction = { dispatchQueryAndClearFocus() },
-                            cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                            cursorBrush = SolidColor(MihonTheme.colorScheme.primary),
                             decorator = {
                                 if (state.text.isEmpty()) {
                                     Text(
                                         text = stringResource(MR.strings.action_search_hint),
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        style = MaterialTheme.typography.bodyLarge,
+                                        color = MihonTheme.colorScheme.onSurfaceVariant,
+                                        style = MihonTheme.typography.bodyLarge,
                                     )
                                 }
                                 it()
@@ -154,7 +154,7 @@ fun TrackerSearch(
                                 Icon(
                                     imageVector = MaterialSymbols.Rounded.Close,
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    tint = MihonTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
                         }
@@ -171,10 +171,10 @@ fun TrackerSearch(
             ) {
                 Row(
                     modifier = Modifier
-                        .padding(MaterialTheme.padding.small)
+                        .padding(MihonTheme.padding.small)
                         .windowInsetsPadding(WindowInsets.navigationBars)
                         .fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
+                    horizontalArrangement = Arrangement.spacedBy(MihonTheme.padding.small),
                 ) {
                     Button(
                         onClick = { onConfirmSelection(false) },
@@ -209,7 +209,7 @@ fun TrackerSearch(
                         stringRes = MR.strings.no_results_found,
                     )
                 } else {
-                    ScrollbarLazyColumn(
+                    FastScrollLazyColumn(
                         contentPadding = innerPadding + PaddingValues(vertical = 12.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
@@ -250,7 +250,7 @@ private fun SearchResultItem(
     val status = trackSearch.publishing_status.toLowerCase(locale).capitalize(locale)
     val description = trackSearch.summary.trim()
     val shape = RoundedCornerShape(16.dp)
-    val borderColor = if (selected) MaterialTheme.colorScheme.outline else Color.Transparent
+    val borderColor = if (selected) MihonTheme.colorScheme.outline else Color.Transparent
     var dropDownMenuExpanded by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     Box(
@@ -258,7 +258,7 @@ private fun SearchResultItem(
             .fillMaxWidth()
             .padding(horizontal = 12.dp)
             .clip(shape)
-            .background(MaterialTheme.colorScheme.surface)
+            .background(MihonTheme.colorScheme.surface)
             .border(
                 width = 2.dp,
                 color = borderColor,
@@ -278,7 +278,7 @@ private fun SearchResultItem(
                 imageVector = MaterialSymbols.RoundedFilled.CheckCircle,
                 contentDescription = null,
                 modifier = Modifier.align(Alignment.TopEnd),
-                tint = MaterialTheme.colorScheme.primary,
+                tint = MihonTheme.colorScheme.primary,
             )
         }
         Column {
@@ -294,7 +294,7 @@ private fun SearchResultItem(
                         modifier = Modifier.padding(end = 28.dp),
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
-                        style = MaterialTheme.typography.titleMedium,
+                        style = MihonTheme.typography.titleMedium,
                     )
                     SearchResultItemDropDownMenu(
                         expanded = dropDownMenuExpanded,
@@ -321,7 +321,7 @@ private fun SearchResultItem(
                             modifier = Modifier.secondaryItemAlpha(),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
-                            style = MaterialTheme.typography.bodySmall,
+                            style = MihonTheme.typography.bodySmall,
                         )
                     }
                     if (type.isNotBlank()) {
@@ -358,7 +358,7 @@ private fun SearchResultItem(
                         .secondaryItemAlpha(),
                     maxLines = 4,
                     overflow = TextOverflow.Ellipsis,
-                    style = MaterialTheme.typography.bodySmall,
+                    style = MihonTheme.typography.bodySmall,
                 )
             }
         }
@@ -397,11 +397,11 @@ private fun SearchResultItemDetails(
     title: String,
     text: String,
 ) {
-    Row(horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.extraSmall)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(MihonTheme.padding.extraSmall)) {
         Text(
             text = title,
             maxLines = 1,
-            style = MaterialTheme.typography.titleSmall,
+            style = MihonTheme.typography.titleSmall,
         )
         Text(
             text = text,
@@ -410,7 +410,7 @@ private fun SearchResultItemDetails(
                 .secondaryItemAlpha(),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            style = MaterialTheme.typography.bodyMedium,
+            style = MihonTheme.typography.bodyMedium,
         )
     }
 }

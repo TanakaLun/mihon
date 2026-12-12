@@ -7,13 +7,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.material3.Button
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import tachiyomi.presentation.core.components.miuix.Button
+import tachiyomi.presentation.core.theme.MihonTheme
+import top.yukonga.miuix.kmp.basic.HorizontalDivider
+import top.yukonga.miuix.kmp.basic.Text
 
 @Composable
 fun LazyColumnWithAction(
@@ -24,14 +24,22 @@ fun LazyColumnWithAction(
     actionEnabled: Boolean = true,
     content: LazyListScope.() -> Unit,
 ) {
+    val scrollBehavior = LocalTopAppBarScrollBehavior.current
     Column(
         modifier = modifier
             .padding(contentPadding)
             .fillMaxSize(),
     ) {
         LazyColumn(
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1f).then(
+                if (scrollBehavior != null) {
+                    Modifier.pageScrollModifiers(showTopAppBar = true, scrollBehavior = scrollBehavior)
+                } else {
+                    Modifier
+                },
+            ),
             content = content,
+            overscrollEffect = null,
         )
 
         HorizontalDivider()
@@ -45,7 +53,7 @@ fun LazyColumnWithAction(
         ) {
             Text(
                 text = actionLabel,
-                color = MaterialTheme.colorScheme.onPrimary,
+                color = MihonTheme.colorScheme.onPrimary,
             )
         }
     }

@@ -5,14 +5,14 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyItemScope
-import androidx.compose.material3.ElevatedCard
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import dev.icerock.moko.resources.StringResource
 import tachiyomi.presentation.core.components.material.padding
+import tachiyomi.presentation.core.components.miuix.ElevatedCard
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.MihonTheme
+import top.yukonga.miuix.kmp.basic.Text
 
 @Composable
 fun LazyItemScope.SectionCard(
@@ -21,9 +21,9 @@ fun LazyItemScope.SectionCard(
 ) {
     if (titleRes != null) {
         Text(
-            modifier = Modifier.padding(horizontal = MaterialTheme.padding.extraLarge),
+            modifier = Modifier.padding(horizontal = MihonTheme.padding.extraLarge),
             text = stringResource(titleRes),
-            style = MaterialTheme.typography.titleSmall,
+            style = MihonTheme.typography.titleSmall,
         )
     }
 
@@ -31,12 +31,12 @@ fun LazyItemScope.SectionCard(
         modifier = Modifier
             .fillMaxWidth()
             .padding(
-                horizontal = MaterialTheme.padding.medium,
-                vertical = MaterialTheme.padding.small,
+                horizontal = MihonTheme.padding.medium,
+                vertical = MihonTheme.padding.small,
             ),
-        shape = MaterialTheme.shapes.extraLarge,
+        shape = MihonTheme.shapes.extraLarge,
     ) {
-        Column(modifier = Modifier.padding(MaterialTheme.padding.medium)) {
+        Column(modifier = Modifier.padding(MihonTheme.padding.medium)) {
             content()
         }
     }

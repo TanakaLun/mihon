@@ -1,39 +1,32 @@
 package eu.kanade.presentation.category.components
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TriStateCheckbox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.state.ToggleableState
 import eu.kanade.core.preference.asToggleableState
 import eu.kanade.presentation.category.visualName
 import tachiyomi.core.common.preference.CheckboxState
 import tachiyomi.domain.category.model.Category
 import tachiyomi.i18n.MR
-import tachiyomi.presentation.core.components.material.padding
+import tachiyomi.presentation.core.components.miuix.AlertDialog
+import tachiyomi.presentation.core.components.miuix.DialogAction
+import tachiyomi.presentation.core.components.miuix.TriStateCheckboxPreference
 import tachiyomi.presentation.core.i18n.stringResource
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.basic.TextField
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
 fun CategoryCreateDialog(
@@ -49,45 +42,46 @@ fun CategoryCreateDialog(
 
     AlertDialog(
         onDismissRequest = onDismissRequest,
-        confirmButton = {
-            TextButton(
+        title = stringResource(MR.strings.action_add_category),
+        content = {
+            TextField(
+                modifier = Modifier
+                    .focusRequester(focusRequester),
+                state = nameState,
+                label = stringResource(MR.strings.name),
+                lineLimits = TextFieldLineLimits.SingleLine,
+            )
+            val msgRes = if (name.isNotEmpty() && nameAlreadyExists) {
+                MR.strings.error_category_exists
+            } else {
+                MR.strings.information_required_plain
+            }
+            Text(
+                color = if (name.isNotEmpty() &&
+                    nameAlreadyExists
+                ) {
+                    MiuixTheme.colorScheme.error
+                } else {
+                    MiuixTheme.colorScheme.onSurfaceVariantSummary
+                },
+                text = stringResource(msgRes),
+            )
+        },
+        actions = listOf(
+            DialogAction(
+                text = stringResource(MR.strings.action_cancel),
+                onClick = onDismissRequest,
+            ),
+            DialogAction(
+                text = stringResource(MR.strings.action_add),
                 enabled = name.isNotEmpty() && !nameAlreadyExists,
                 onClick = {
                     onCreate(name)
                     onDismissRequest()
                 },
-            ) {
-                Text(text = stringResource(MR.strings.action_add))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismissRequest) {
-                Text(text = stringResource(MR.strings.action_cancel))
-            }
-        },
-        title = {
-            Text(text = stringResource(MR.strings.action_add_category))
-        },
-        text = {
-            OutlinedTextField(
-                modifier = Modifier
-                    .focusRequester(focusRequester),
-                state = nameState,
-                label = {
-                    Text(text = stringResource(MR.strings.name))
-                },
-                supportingText = {
-                    val msgRes = if (name.isNotEmpty() && nameAlreadyExists) {
-                        MR.strings.error_category_exists
-                    } else {
-                        MR.strings.information_required_plain
-                    }
-                    Text(text = stringResource(msgRes))
-                },
-                isError = name.isNotEmpty() && nameAlreadyExists,
-                lineLimits = TextFieldLineLimits.SingleLine,
-            )
-        },
+                primary = true,
+            ),
+        ),
     )
 
     LaunchedEffect(focusRequester) {
@@ -111,42 +105,45 @@ fun CategoryRenameDialog(
 
     AlertDialog(
         onDismissRequest = onDismissRequest,
-        confirmButton = {
-            TextButton(
+        title = stringResource(MR.strings.action_rename_category),
+        content = {
+            TextField(
+                modifier = Modifier.focusRequester(focusRequester),
+                state = nameState,
+                label = stringResource(MR.strings.name),
+                lineLimits = TextFieldLineLimits.SingleLine,
+            )
+            val msgRes = if (valueHasChanged && nameAlreadyExists) {
+                MR.strings.error_category_exists
+            } else {
+                MR.strings.information_required_plain
+            }
+            Text(
+                color = if (valueHasChanged &&
+                    nameAlreadyExists
+                ) {
+                    MiuixTheme.colorScheme.error
+                } else {
+                    MiuixTheme.colorScheme.onSurfaceVariantSummary
+                },
+                text = stringResource(msgRes),
+            )
+        },
+        actions = listOf(
+            DialogAction(
+                text = stringResource(MR.strings.action_cancel),
+                onClick = onDismissRequest,
+            ),
+            DialogAction(
+                text = stringResource(MR.strings.action_ok),
                 enabled = valueHasChanged && name.isNotEmpty() && !nameAlreadyExists,
                 onClick = {
                     onRename(name)
                     onDismissRequest()
                 },
-            ) {
-                Text(text = stringResource(MR.strings.action_ok))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismissRequest) {
-                Text(text = stringResource(MR.strings.action_cancel))
-            }
-        },
-        title = {
-            Text(text = stringResource(MR.strings.action_rename_category))
-        },
-        text = {
-            OutlinedTextField(
-                modifier = Modifier.focusRequester(focusRequester),
-                state = nameState,
-                label = { Text(text = stringResource(MR.strings.name)) },
-                supportingText = {
-                    val msgRes = if (valueHasChanged && nameAlreadyExists) {
-                        MR.strings.error_category_exists
-                    } else {
-                        MR.strings.information_required_plain
-                    }
-                    Text(text = stringResource(msgRes))
-                },
-                isError = valueHasChanged && nameAlreadyExists,
-                lineLimits = TextFieldLineLimits.SingleLine,
-            )
-        },
+                primary = true,
+            ),
+        ),
     )
 
     LaunchedEffect(focusRequester) {
@@ -162,25 +159,22 @@ fun CategoryDeleteDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismissRequest,
-        confirmButton = {
-            TextButton(onClick = {
-                onDelete()
-                onDismissRequest()
-            }) {
-                Text(text = stringResource(MR.strings.action_ok))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismissRequest) {
-                Text(text = stringResource(MR.strings.action_cancel))
-            }
-        },
-        title = {
-            Text(text = stringResource(MR.strings.delete_category))
-        },
-        text = {
-            Text(text = stringResource(MR.strings.delete_category_confirmation, category))
-        },
+        title = stringResource(MR.strings.delete_category),
+        summary = stringResource(MR.strings.delete_category_confirmation, category),
+        actions = listOf(
+            DialogAction(
+                text = stringResource(MR.strings.action_cancel),
+                onClick = onDismissRequest,
+            ),
+            DialogAction(
+                text = stringResource(MR.strings.action_ok),
+                onClick = {
+                    onDelete()
+                    onDismissRequest()
+                },
+                primary = true,
+            ),
+        ),
     )
 }
 
@@ -194,63 +188,47 @@ fun ChangeCategoryDialog(
     if (initialSelection.isEmpty()) {
         AlertDialog(
             onDismissRequest = onDismissRequest,
-            confirmButton = {
-                tachiyomi.presentation.core.components.material.TextButton(
+            title = stringResource(MR.strings.action_move_category),
+            summary = stringResource(MR.strings.information_empty_category_dialog),
+            actions = listOf(
+                DialogAction(
+                    text = stringResource(MR.strings.action_edit_categories),
                     onClick = {
                         onDismissRequest()
                         onEditCategories()
                     },
-                ) {
-                    Text(text = stringResource(MR.strings.action_edit_categories))
-                }
-            },
-            title = {
-                Text(text = stringResource(MR.strings.action_move_category))
-            },
-            text = {
-                Text(text = stringResource(MR.strings.information_empty_category_dialog))
-            },
+                ),
+            ),
         )
         return
     }
     var selection by remember { mutableStateOf(initialSelection) }
     AlertDialog(
+        fullWidthContent = true,
         onDismissRequest = onDismissRequest,
-        confirmButton = {
-            Row {
-                tachiyomi.presentation.core.components.material.TextButton(onClick = {
-                    onDismissRequest()
-                    onEditCategories()
-                }) {
-                    Text(text = stringResource(MR.strings.action_edit))
-                }
-                Spacer(modifier = Modifier.weight(1f))
-                tachiyomi.presentation.core.components.material.TextButton(onClick = onDismissRequest) {
-                    Text(text = stringResource(MR.strings.action_cancel))
-                }
-                tachiyomi.presentation.core.components.material.TextButton(
-                    onClick = {
-                        onDismissRequest()
-                        onConfirm(
-                            selection
-                                .filter { it is CheckboxState.State.Checked || it is CheckboxState.TriState.Include }
-                                .map { it.value.id },
-                            selection
-                                .filter { it is CheckboxState.State.None || it is CheckboxState.TriState.None }
-                                .map { it.value.id },
-                        )
-                    },
-                ) {
-                    Text(text = stringResource(MR.strings.action_ok))
-                }
-            }
-        },
-        title = {
-            Text(text = stringResource(MR.strings.action_move_category))
-        },
-        text = {
+        actions = listOf(
+            DialogAction(text = stringResource(MR.strings.action_ok), primary = true, onClick = {
+                onConfirm(
+                    selection.filter {
+                        it is CheckboxState.State.Checked || it is CheckboxState.TriState.Include
+                    }.map { it.value.id },
+                    selection.filter {
+                        it is CheckboxState.State.None ||
+                            it is CheckboxState.TriState.None
+                    }.map { it.value.id },
+                )
+                onDismissRequest()
+            }),
+            DialogAction(text = stringResource(MR.strings.action_edit), onClick = {
+                onDismissRequest()
+                onEditCategories()
+            }),
+            DialogAction(text = stringResource(MR.strings.action_cancel), onClick = onDismissRequest),
+        ),
+        title = stringResource(MR.strings.action_move_category),
+        content = {
             Column(
-                modifier = Modifier.verticalScroll(rememberScrollState()),
+                modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
             ) {
                 selection.forEach { checkbox ->
                     val onChange: (CheckboxState<Category>) -> Unit = {
@@ -261,32 +239,14 @@ fun ChangeCategoryDialog(
                             selection = mutableList.toList()
                         }
                     }
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { onChange(checkbox) },
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        when (checkbox) {
-                            is CheckboxState.TriState -> {
-                                TriStateCheckbox(
-                                    state = checkbox.asToggleableState(),
-                                    onClick = { onChange(checkbox) },
-                                )
-                            }
-                            is CheckboxState.State -> {
-                                Checkbox(
-                                    checked = checkbox.isChecked,
-                                    onCheckedChange = { onChange(checkbox) },
-                                )
-                            }
-                        }
-
-                        Text(
-                            text = checkbox.value.visualName,
-                            modifier = Modifier.padding(horizontal = MaterialTheme.padding.medium),
-                        )
-                    }
+                    TriStateCheckboxPreference(
+                        title = checkbox.value.visualName,
+                        state = when (checkbox) {
+                            is CheckboxState.TriState -> checkbox.asToggleableState()
+                            is CheckboxState.State -> ToggleableState(checkbox.isChecked)
+                        },
+                        onClick = { onChange(checkbox) },
+                    )
                 }
             }
         },

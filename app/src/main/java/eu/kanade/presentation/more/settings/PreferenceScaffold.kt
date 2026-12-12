@@ -6,6 +6,7 @@ import dev.icerock.moko.resources.StringResource
 import eu.kanade.presentation.components.AppBar
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
+import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 
 @Composable
 fun PreferenceScaffold(
@@ -14,19 +15,22 @@ fun PreferenceScaffold(
     onBackPressed: (() -> Unit)? = null,
     itemsProvider: @Composable () -> List<Preference>,
 ) {
+    val scrollBehavior = MiuixScrollBehavior()
     Scaffold(
+        topBarScrollBehavior = scrollBehavior,
         topBar = {
             AppBar(
                 title = stringResource(titleRes),
                 navigateUp = onBackPressed,
                 actions = actions,
-                scrollBehavior = it,
+                scrollBehavior = scrollBehavior,
             )
         },
         content = { contentPadding ->
             PreferenceScreen(
                 items = itemsProvider(),
                 contentPadding = contentPadding,
+                scrollBehavior = scrollBehavior,
             )
         },
     )

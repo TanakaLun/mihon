@@ -8,11 +8,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Card
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -32,8 +27,15 @@ import mihon.icons.simpleicons.Patreon
 import mihon.icons.simpleicons.SimpleIcons
 import tachiyomi.core.common.Constants
 import tachiyomi.i18n.MR
+import tachiyomi.presentation.core.components.LocalTopAppBarScrollBehavior
+import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.components.material.padding
+import tachiyomi.presentation.core.components.miuix.Card
+import tachiyomi.presentation.core.components.pageScrollModifiers
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.MihonTheme
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.Text
 
 @Composable
 fun SupportUsScreen() {
@@ -41,21 +43,29 @@ fun SupportUsScreen() {
     val uriHandler = LocalUriHandler.current
 
     Scaffold(
-        topBar = {
+        topBar = { scrollBehavior ->
             AppBar(
                 title = stringResource(MR.strings.label_support_us),
                 navigateUp = navigator::pop,
+                scrollBehavior = scrollBehavior,
             )
         },
     ) { paddingValues ->
+        val scrollBehavior = LocalTopAppBarScrollBehavior.current
         Column(
-            verticalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
-            modifier = Modifier.verticalScroll(rememberScrollState()).padding(
+            verticalArrangement = Arrangement.spacedBy(MihonTheme.padding.small),
+            modifier = Modifier.then(
+                if (scrollBehavior != null) {
+                    Modifier.pageScrollModifiers(showTopAppBar = true, scrollBehavior = scrollBehavior)
+                } else {
+                    Modifier
+                },
+            ).verticalScroll(rememberScrollState()).padding(
                 remember(paddingValues) {
                     object : PaddingValues {
                         override fun calculateLeftPadding(layoutDirection: LayoutDirection): Dp {
                             return paddingValues.calculateLeftPadding(layoutDirection) +
-                                MaterialTheme.padding.medium
+                                MihonTheme.padding.medium
                         }
 
                         override fun calculateTopPadding(): Dp {
@@ -64,7 +74,7 @@ fun SupportUsScreen() {
 
                         override fun calculateRightPadding(layoutDirection: LayoutDirection): Dp {
                             return paddingValues.calculateRightPadding(layoutDirection) +
-                                MaterialTheme.padding.medium
+                                MihonTheme.padding.medium
                         }
 
                         override fun calculateBottomPadding(): Dp {
@@ -78,8 +88,8 @@ fun SupportUsScreen() {
 
             Text(
                 text = stringResource(MR.strings.supportUsScreen_perks),
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.padding(horizontal = MaterialTheme.padding.medium),
+                style = MihonTheme.typography.bodyMedium,
+                modifier = Modifier.padding(horizontal = MihonTheme.padding.medium),
             )
 
             SupportItem(
@@ -95,14 +105,14 @@ fun SupportUsScreen() {
 
             Text(
                 text = stringResource(MR.strings.supportUsScreen_currentlySupportedBy, 200),
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.padding(horizontal = MaterialTheme.padding.medium),
+                style = MihonTheme.typography.bodyMedium,
+                modifier = Modifier.padding(horizontal = MihonTheme.padding.medium),
             )
 
             Text(
                 text = stringResource(MR.strings.supportUsScreen_contactForDetailsMessage),
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.padding(horizontal = MaterialTheme.padding.medium),
+                style = MihonTheme.typography.bodyMedium,
+                modifier = Modifier.padding(horizontal = MihonTheme.padding.medium),
             )
 
             SupportItem(

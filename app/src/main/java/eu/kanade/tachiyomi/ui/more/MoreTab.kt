@@ -6,7 +6,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.navigation3.runtime.result.ResultEffect
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.Inject
@@ -29,6 +28,7 @@ import mihon.core.navigation.AboutRoute
 import mihon.core.navigation.CategoryRoute
 import mihon.core.navigation.DownloadQueueRoute
 import mihon.core.navigation.LocalNavigator
+import mihon.core.navigation.ResultEffect
 import mihon.core.navigation.StatsRoute
 import mihon.core.navigation.SupportUsRoute
 import mihon.presentation.core.util.isTabletUi
@@ -49,15 +49,15 @@ fun MoreTab() {
         onClickCategories = { navigator.push(CategoryRoute) },
         onClickStats = { navigator.push(StatsRoute) },
         onClickDataAndStorage = {
-            navigator.openSettings(SettingsDataScreen, isTabletUi)
+            navigator.openSettings(SettingsDataScreen)
         },
-        onClickSettings = { navigator.openSettings(twoPane = isTabletUi) },
+        onClickSettings = { navigator.openSettings() },
         onClickSupport = { navigator.push(SupportUsRoute) },
-        onClickAbout = { navigator.openSettings(AboutRoute, isTabletUi) },
+        onClickAbout = { navigator.openSettings(AboutRoute) },
     )
 
     ResultEffect<Unit>(resultKey = TopLevelRoute.More.reselectEventKey) {
-        navigator.openSettings(twoPane = isTabletUi)
+        navigator.openSettings()
     }
 }
 

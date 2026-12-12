@@ -1,11 +1,12 @@
 package tachiyomi.presentation.core.components
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.FlowRowScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -17,20 +18,6 @@ import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExposedDropdownMenu
-import androidx.compose.material3.ExposedDropdownMenuAnchorType
-import androidx.compose.material3.ExposedDropdownMenuBox
-import androidx.compose.material3.ExposedDropdownMenuDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -40,12 +27,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
@@ -54,22 +43,43 @@ import kotlinx.coroutines.flow.drop
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.ArrowDownward
 import mihon.icons.materialsymbols.rounded.ArrowUpward
-import mihon.icons.materialsymbols.rounded.CheckBoxOutlineBlank
-import mihon.icons.materialsymbols.roundedfilled.CheckBox
-import mihon.icons.materialsymbols.roundedfilled.DisabledByDefault
 import tachiyomi.core.common.preference.Preference
 import tachiyomi.core.common.preference.TriState
 import tachiyomi.core.common.preference.toggle
-import tachiyomi.presentation.core.components.material.DISABLED_ALPHA
 import tachiyomi.presentation.core.components.material.Slider
 import tachiyomi.presentation.core.components.material.padding
+import tachiyomi.presentation.core.components.miuix.OutlinedTextField
+import tachiyomi.presentation.core.components.miuix.TriStateCheckboxPreference
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.MihonTheme
+import tachiyomi.presentation.core.theme.darkColorScheme
 import tachiyomi.presentation.core.theme.header
+import tachiyomi.presentation.core.theme.lightColorScheme
 import tachiyomi.presentation.core.util.collectAsState
 import tachiyomi.presentation.core.util.secondaryItemAlpha
+import top.yukonga.miuix.kmp.basic.BasicComponent
+import top.yukonga.miuix.kmp.basic.BasicComponentDefaults
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.ListPopupColumn
+import top.yukonga.miuix.kmp.basic.Surface
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.overlay.OverlayListPopup
+import top.yukonga.miuix.kmp.preference.CheckboxLocation
+import top.yukonga.miuix.kmp.preference.CheckboxPreference
+import top.yukonga.miuix.kmp.preference.RadioButtonPreference
+
+internal val LocalSettingsInCard = staticCompositionLocalOf { false }
 
 object SettingsItemsPaddings {
-    val Horizontal = 24.dp
+    val Horizontal
+        @Composable get() = if (LocalSettingsInCard.current) 16.dp else 0.dp
+
+    val Item
+        @Composable get() = if (LocalSettingsInCard.current) {
+            BasicComponentDefaults.InsideMargin
+        } else {
+            PaddingValues(vertical = 12.dp)
+        }
     val Vertical = 10.dp
 }
 
@@ -82,7 +92,7 @@ fun HeadingItem(labelRes: StringResource) {
 fun HeadingItem(text: String) {
     Text(
         text = text,
-        style = MaterialTheme.typography.header,
+        style = MihonTheme.typography.header,
         modifier = Modifier
             .fillMaxWidth()
             .padding(
@@ -116,7 +126,7 @@ fun BaseSortItem(label: String, icon: ImageVector?, onClick: () -> Unit) {
                 Icon(
                     imageVector = icon,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
+                    tint = MihonTheme.colorScheme.primary,
                 )
             } else {
                 Spacer(modifier = Modifier.size(24.dp))
@@ -138,29 +148,22 @@ fun CheckboxItem(label: String, pref: Preference<Boolean>) {
 
 @Composable
 fun CheckboxItem(label: String, checked: Boolean, onClick: () -> Unit) {
-    BaseSettingsItem(
-        label = label,
-        widget = {
-            Checkbox(
-                checked = checked,
-                onCheckedChange = null,
-            )
-        },
-        onClick = onClick,
+    CheckboxPreference(
+        title = label,
+        checked = checked,
+        onCheckedChange = { onClick() },
+        checkboxLocation = CheckboxLocation.End,
+        insideMargin = SettingsItemsPaddings.Item,
     )
 }
 
 @Composable
 fun RadioItem(label: String, selected: Boolean, onClick: () -> Unit) {
-    BaseSettingsItem(
-        label = label,
-        widget = {
-            RadioButton(
-                selected = selected,
-                onClick = null,
-            )
-        },
+    RadioButtonPreference(
+        title = label,
+        selected = selected,
         onClick = onClick,
+        insideMargin = SettingsItemsPaddings.Item,
     )
 }
 
@@ -172,8 +175,8 @@ fun SliderItem(
     onChange: (Int) -> Unit,
     steps: Int = with(valueRange) { (last - first) - 1 },
     valueString: String = value.toString(),
-    labelStyle: TextStyle = MaterialTheme.typography.bodyMedium,
-    pillColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    labelStyle: TextStyle = MihonTheme.typography.bodyMedium,
+    pillColor: Color = MihonTheme.colorScheme.surfaceContainerHigh,
 ) {
     BaseSliderItem(
         value = value,
@@ -201,9 +204,9 @@ fun BaseSliderItem(
     subtitle: String? = null,
     steps: Int = with(valueRange) { (last - first) - 1 },
     valueString: String = value.toString(),
-    titleStyle: TextStyle = MaterialTheme.typography.titleLarge,
-    subtitleStyle: TextStyle = MaterialTheme.typography.bodySmall,
-    pillColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    titleStyle: TextStyle = MihonTheme.typography.titleLarge,
+    subtitleStyle: TextStyle = MihonTheme.typography.bodySmall,
+    pillColor: Color = MihonTheme.colorScheme.surfaceContainerHigh,
 ) {
     val haptic = LocalHapticFeedback.current
     Column(
@@ -214,7 +217,7 @@ fun BaseSliderItem(
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
+            horizontalArrangement = Arrangement.spacedBy(MihonTheme.padding.small),
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
@@ -231,7 +234,7 @@ fun BaseSliderItem(
             }
             Pill(
                 text = valueString,
-                style = MaterialTheme.typography.bodyMedium,
+                style = MihonTheme.typography.bodyMedium,
                 color = pillColor,
             )
         }
@@ -251,7 +254,7 @@ fun BaseSliderItem(
 @Composable
 @PreviewLightDark
 fun SliderItemPreview() {
-    MaterialTheme(if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()) {
+    MihonTheme(if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()) {
         var value by remember { mutableIntStateOf(0) }
         Surface {
             BaseSliderItem(
@@ -278,45 +281,30 @@ fun SelectItem(
 ) {
     var expanded by remember { mutableStateOf(false) }
 
-    ExposedDropdownMenuBox(
-        expanded = expanded,
-        onExpandedChange = { expanded = !expanded },
-    ) {
-        OutlinedTextField(
-            modifier = Modifier
-                .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
-                .fillMaxWidth()
-                .padding(
-                    horizontal = SettingsItemsPaddings.Horizontal,
-                    vertical = SettingsItemsPaddings.Vertical,
-                ),
-            label = { Text(text = label) },
-            value = options.getOrNull(selectedIndex)?.toString().orEmpty(),
-            onValueChange = {},
-            readOnly = true,
-            singleLine = true,
-            trailingIcon = {
-                ExposedDropdownMenuDefaults.TrailingIcon(
-                    expanded = expanded,
-                )
-            },
-            colors = ExposedDropdownMenuDefaults.textFieldColors(),
+    Box {
+        BasicComponent(
+            title = label,
+            summary = options.getOrNull(selectedIndex)?.toString().orEmpty(),
+            insideMargin = SettingsItemsPaddings.Item,
+            onClick = { expanded = true },
         )
 
-        ExposedDropdownMenu(
-            modifier = Modifier.exposedDropdownSize(),
-            expanded = expanded,
+        OverlayListPopup(
+            show = expanded,
             onDismissRequest = { expanded = false },
+            minWidth = 196.dp,
+            maxHeight = 320.dp,
         ) {
-            options.forEachIndexed { index, text ->
-                DropdownMenuItem(
-                    text = { Text(text.toString()) },
-                    onClick = {
-                        onSelect(index)
-                        expanded = false
-                    },
-                    contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding,
-                )
+            ListPopupColumn {
+                options.forEachIndexed { index, text ->
+                    BasicComponent(
+                        title = text.toString(),
+                        onClick = {
+                            onSelect(index)
+                            expanded = false
+                        },
+                    )
+                }
             }
         }
     }
@@ -329,50 +317,27 @@ fun TriStateItem(
     enabled: Boolean = true,
     onClick: ((TriState) -> Unit)?,
 ) {
-    Row(
-        modifier = Modifier
-            .clickable(
-                enabled = enabled && onClick != null,
-                onClick = {
+    TriStateCheckboxPreference(
+        title = label,
+        state = when (state) {
+            TriState.DISABLED -> ToggleableState.Off
+            TriState.ENABLED_IS -> ToggleableState.On
+            TriState.ENABLED_NOT -> ToggleableState.Indeterminate
+        },
+        enabled = enabled,
+        insideMargin = SettingsItemsPaddings.Item,
+        onClick = onClick?.let { changeState ->
+            {
+                changeState(
                     when (state) {
-                        TriState.DISABLED -> onClick?.invoke(TriState.ENABLED_IS)
-                        TriState.ENABLED_IS -> onClick?.invoke(TriState.ENABLED_NOT)
-                        TriState.ENABLED_NOT -> onClick?.invoke(TriState.DISABLED)
-                    }
-                },
-            )
-            .fillMaxWidth()
-            .padding(
-                horizontal = SettingsItemsPaddings.Horizontal,
-                vertical = SettingsItemsPaddings.Vertical,
-            ),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.large),
-    ) {
-        val stateAlpha = if (enabled && onClick != null) 1f else DISABLED_ALPHA
-
-        Icon(
-            imageVector = when (state) {
-                TriState.DISABLED -> MaterialSymbols.Rounded.CheckBoxOutlineBlank
-                TriState.ENABLED_IS -> MaterialSymbols.RoundedFilled.CheckBox
-                TriState.ENABLED_NOT -> MaterialSymbols.RoundedFilled.DisabledByDefault
-            },
-            contentDescription = null,
-            tint = if (!enabled || state == TriState.DISABLED) {
-                MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = stateAlpha)
-            } else {
-                when (onClick) {
-                    null -> MaterialTheme.colorScheme.onSurface.copy(alpha = DISABLED_ALPHA)
-                    else -> MaterialTheme.colorScheme.primary
-                }
-            },
-        )
-        Text(
-            text = label,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = stateAlpha),
-            style = MaterialTheme.typography.bodyMedium,
-        )
-    }
+                        TriState.DISABLED -> TriState.ENABLED_IS
+                        TriState.ENABLED_IS -> TriState.ENABLED_NOT
+                        TriState.ENABLED_NOT -> TriState.DISABLED
+                    },
+                )
+            }
+        },
+    )
 }
 
 @Composable
@@ -405,7 +370,7 @@ fun SettingsChipRow(labelRes: StringResource, content: @Composable FlowRowScope.
                 end = SettingsItemsPaddings.Horizontal,
                 bottom = SettingsItemsPaddings.Vertical,
             ),
-            horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
+            horizontalArrangement = Arrangement.spacedBy(MihonTheme.padding.small),
             content = content,
         )
     }
@@ -422,8 +387,8 @@ fun SettingsIconGrid(labelRes: StringResource, content: LazyGridScope.() -> Unit
                 end = SettingsItemsPaddings.Horizontal,
                 bottom = SettingsItemsPaddings.Vertical,
             ),
-            verticalArrangement = Arrangement.spacedBy(MaterialTheme.padding.extraSmall),
-            horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
+            verticalArrangement = Arrangement.spacedBy(MihonTheme.padding.extraSmall),
+            horizontalArrangement = Arrangement.spacedBy(MihonTheme.padding.small),
             content = content,
         )
     }
@@ -435,21 +400,10 @@ private fun BaseSettingsItem(
     widget: @Composable RowScope.() -> Unit,
     onClick: () -> Unit,
 ) {
-    Row(
-        modifier = Modifier
-            .clickable(onClick = onClick)
-            .fillMaxWidth()
-            .padding(
-                horizontal = SettingsItemsPaddings.Horizontal,
-                vertical = SettingsItemsPaddings.Vertical,
-            ),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(24.dp),
-    ) {
-        widget(this)
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodyMedium,
-        )
-    }
+    BasicComponent(
+        title = label,
+        insideMargin = SettingsItemsPaddings.Item,
+        endActions = widget,
+        onClick = onClick,
+    )
 }

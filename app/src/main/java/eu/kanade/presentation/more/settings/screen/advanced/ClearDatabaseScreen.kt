@@ -8,12 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.collectAsState
@@ -25,6 +19,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastMap
 import androidx.lifecycle.ViewModel
@@ -60,11 +55,18 @@ import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.LazyColumnWithAction
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.components.material.padding
+import tachiyomi.presentation.core.components.miuix.AlertDialog
+import tachiyomi.presentation.core.components.miuix.DialogAction
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.EmptyScreen
 import tachiyomi.presentation.core.screens.LoadingScreen
+import tachiyomi.presentation.core.theme.MihonTheme
 import tachiyomi.presentation.core.util.selectedBackground
+import top.yukonga.miuix.kmp.basic.Checkbox
+import top.yukonga.miuix.kmp.basic.Switch
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
 fun ClearDatabaseScreen() {
@@ -80,17 +82,15 @@ fun ClearDatabaseScreen() {
             if (s.showConfirmation) {
                 var keepReadManga by remember { mutableStateOf(true) }
                 AlertDialog(
-                    title = {
-                        Text(text = stringResource(MR.strings.are_you_sure))
-                    },
-                    text = {
+                    title = stringResource(MR.strings.are_you_sure),
+                    summary = stringResource(MR.strings.clear_database_text),
+                    content = {
                         Column(
-                            verticalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
+                            verticalArrangement = Arrangement.spacedBy(MihonTheme.padding.small),
                         ) {
-                            Text(text = stringResource(MR.strings.clear_database_text))
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.extraSmall),
+                                horizontalArrangement = Arrangement.spacedBy(MihonTheme.padding.extraSmall),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Text(
@@ -105,15 +105,20 @@ fun ClearDatabaseScreen() {
                             if (!keepReadManga) {
                                 Text(
                                     text = stringResource(MR.strings.clear_database_history_warning),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.error,
+                                    style = MihonTheme.typography.bodySmall,
+                                    color = MiuixTheme.colorScheme.error,
                                 )
                             }
                         }
                     },
                     onDismissRequest = viewModel::hideConfirmation,
-                    confirmButton = {
-                        TextButton(
+                    actions = listOf(
+                        DialogAction(
+                            text = stringResource(MR.strings.action_cancel),
+                            onClick = viewModel::hideConfirmation,
+                        ),
+                        DialogAction(
+                            text = stringResource(MR.strings.action_ok),
                             onClick = {
                                 scope.launch(Dispatchers.Main) {
                                     viewModel.removeMangaBySourceId(keepReadManga)
@@ -122,15 +127,9 @@ fun ClearDatabaseScreen() {
                                     context.toast(MR.strings.clear_database_completed)
                                 }
                             },
-                        ) {
-                            Text(text = stringResource(MR.strings.action_ok))
-                        }
-                    },
-                    dismissButton = {
-                        TextButton(onClick = viewModel::hideConfirmation) {
-                            Text(text = stringResource(MR.strings.action_cancel))
-                        }
-                    },
+                            primary = true,
+                        ),
+                    ),
                 )
             }
 
@@ -211,13 +210,13 @@ private fun ClearDatabaseItem(
         ) {
             Text(
                 text = source.visualName,
-                style = MaterialTheme.typography.bodyMedium,
+                style = MihonTheme.typography.bodyMedium,
             )
             Text(text = pluralStringResource(MR.plurals.clear_database_source_item_count, count.toInt(), count))
         }
         Checkbox(
-            checked = isSelected,
-            onCheckedChange = { onClickSelect() },
+            state = if (isSelected) ToggleableState.On else ToggleableState.Off,
+            onClick = { onClickSelect() },
         )
     }
 }

@@ -5,9 +5,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
@@ -21,9 +18,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.padding
+import tachiyomi.presentation.core.components.miuix.LinearProgressIndicator
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.MihonTheme
 import tachiyomi.presentation.core.theme.header
 import tachiyomi.presentation.core.util.secondaryItemAlpha
+import top.yukonga.miuix.kmp.basic.Text
 import java.io.File
 
 @Composable
@@ -37,7 +37,7 @@ fun StorageInfo(
 
     Column(
         modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
+        verticalArrangement = Arrangement.spacedBy(MihonTheme.padding.small),
     ) {
         storages.forEach {
             StorageInfo(it)
@@ -62,16 +62,16 @@ private fun StorageInfo(
     val totalText = remember(total) { Formatter.formatFileSize(context, total) }
 
     Column(
-        verticalArrangement = Arrangement.spacedBy(MaterialTheme.padding.extraSmall),
+        verticalArrangement = Arrangement.spacedBy(MihonTheme.padding.extraSmall),
     ) {
         Text(
             text = file.absolutePath,
-            style = MaterialTheme.typography.header,
+            style = MihonTheme.typography.header,
         )
 
         LinearProgressIndicator(
             modifier = Modifier
-                .clip(MaterialTheme.shapes.small)
+                .clip(MihonTheme.shapes.small)
                 .fillMaxWidth()
                 .height(12.dp),
             progress = { if (total > 0) 1 - (available / total.toFloat()) else 0f },
@@ -80,7 +80,7 @@ private fun StorageInfo(
         Text(
             text = stringResource(MR.strings.available_disk_space_info, availableText, totalText),
             modifier = Modifier.secondaryItemAlpha(),
-            style = MaterialTheme.typography.bodySmall,
+            style = MihonTheme.typography.bodySmall,
         )
     }
 }

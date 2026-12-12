@@ -39,6 +39,11 @@ class UiPreferences(
 
     val themeDarkAmoled: Preference<Boolean> = preferenceStore.getBoolean("pref_theme_dark_amoled_key", false)
 
+    val themeColorMode: Preference<Int> = preferenceStore.getInt("pref_theme_color_mode", 0)
+    val themeSeedIndex: Preference<Int> = preferenceStore.getInt("pref_theme_seed_index", 0)
+    val themePaletteStyle: Preference<Int> = preferenceStore.getInt("pref_theme_palette_style", 0)
+    val themeColorSpec: Preference<Int> = preferenceStore.getInt("pref_theme_color_spec", 0)
+
     val relativeTime: Preference<Boolean> = preferenceStore.getBoolean("relative_time_v2", true)
 
     val dateFormat: Preference<String> = preferenceStore.getString("app_date_format", "")

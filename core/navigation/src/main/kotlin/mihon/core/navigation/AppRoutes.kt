@@ -1,7 +1,7 @@
 package mihon.core.navigation
 
-import androidx.navigation3.runtime.NavKey
 import kotlinx.serialization.Serializable
+import top.yukonga.miuix.kmp.nav.core.NavKey
 
 @Serializable
 data object HomeRoute : NavKey
@@ -23,13 +23,6 @@ data class MangaNotesRoute(val mangaId: Long) : NavKey
 data class MangaRoute(
     val mangaId: Long,
     val fromSource: Boolean = false,
-) : NavKey
-
-@Serializable
-data class TrackInfoDialogRoute(
-    val mangaId: Long,
-    val mangaTitle: String,
-    val sourceId: Long,
 ) : NavKey
 
 @Serializable
@@ -108,9 +101,6 @@ data object SupportUsRoute : NavKey
 
 @Serializable
 data object AboutRoute : NavKey
-
-@Serializable
-data object AppLanguageRoute : NavKey
 
 @Serializable
 data object BackupSchemaRoute : NavKey {

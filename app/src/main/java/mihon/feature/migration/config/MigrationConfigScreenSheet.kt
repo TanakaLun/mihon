@@ -12,15 +12,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Switch
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -38,12 +29,23 @@ import tachiyomi.core.common.preference.Preference
 import tachiyomi.core.common.preference.getAndSet
 import tachiyomi.core.common.preference.toggle
 import tachiyomi.i18n.MR
+import tachiyomi.presentation.core.components.SheetCard
 import tachiyomi.presentation.core.components.material.Button
 import tachiyomi.presentation.core.components.material.padding
+import tachiyomi.presentation.core.components.miuix.FilterChip
+import tachiyomi.presentation.core.components.miuix.ListItem
+import tachiyomi.presentation.core.components.miuix.ListItemDefaults
+import tachiyomi.presentation.core.components.miuix.OutlinedTextField
+import tachiyomi.presentation.core.components.miuix.Switch
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.MihonTheme
 import tachiyomi.presentation.core.theme.active
 import tachiyomi.presentation.core.theme.header
 import tachiyomi.presentation.core.util.collectAsState
+import top.yukonga.miuix.kmp.basic.HorizontalDivider
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.preference.SwitchPreference
 
 @Composable
 fun MigrationConfigScreenSheet(
@@ -60,67 +62,68 @@ fun MigrationConfigScreenSheet(
                     .weight(1f, fill = false)
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState())
-                    .padding(top = MaterialTheme.padding.medium),
+                    .padding(top = MihonTheme.padding.medium),
             ) {
-                Text(
-                    text = stringResource(MR.strings.migrationConfigScreen_dataToMigrateHeader),
-                    style = MaterialTheme.typography.header,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = MaterialTheme.padding.extraSmall)
-                        .padding(horizontal = MaterialTheme.padding.medium),
-                )
-                Spacer(modifier = Modifier.height(MaterialTheme.padding.extraSmall))
-                FlowRow(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = MaterialTheme.padding.medium)
-                        .padding(bottom = MaterialTheme.padding.extraSmall),
-                    horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
-                ) {
-                    MigrationFlag.entries
-                        .fastFilterNot { it == MigrationFlag.REMOVE_DOWNLOAD }
-                        .fastForEach { flag ->
-                            val selected = flag in migrationFlags
-                            FilterChip(
-                                selected = selected,
-                                onClick = {
-                                    preferences.migrationFlags.getAndSet { currentFlags ->
-                                        if (flag in currentFlags) {
-                                            currentFlags - flag
-                                        } else {
-                                            currentFlags + flag
+                SheetCard {
+                    Text(
+                        text = stringResource(MR.strings.migrationConfigScreen_dataToMigrateHeader),
+                        style = MihonTheme.typography.header,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = MihonTheme.padding.extraSmall)
+                            .padding(horizontal = MihonTheme.padding.medium),
+                    )
+                    Spacer(modifier = Modifier.height(MihonTheme.padding.extraSmall))
+                    FlowRow(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = MihonTheme.padding.medium)
+                            .padding(bottom = MihonTheme.padding.extraSmall),
+                        horizontalArrangement = Arrangement.spacedBy(MihonTheme.padding.small),
+                    ) {
+                        MigrationFlag.entries
+                            .fastFilterNot { it == MigrationFlag.REMOVE_DOWNLOAD }
+                            .fastForEach { flag ->
+                                val selected = flag in migrationFlags
+                                FilterChip(
+                                    selected = selected,
+                                    onClick = {
+                                        preferences.migrationFlags.getAndSet { currentFlags ->
+                                            if (flag in currentFlags) {
+                                                currentFlags - flag
+                                            } else {
+                                                currentFlags + flag
+                                            }
                                         }
-                                    }
-                                },
-                                label = { Text(stringResource(flag.getLabel())) },
-                                leadingIcon = {
-                                    if (selected) {
-                                        Icon(
-                                            imageVector = MaterialSymbols.Rounded.Check,
-                                            contentDescription = null,
-                                        )
-                                    }
-                                },
-                            )
-                        }
-                }
-                val removeDownloads = MigrationFlag.REMOVE_DOWNLOAD in migrationFlags
-                MigrationSheetSwitchItem(
-                    title = stringResource(MR.strings.migrationConfigScreen_removeDownloadsTitle),
-                    subtitle = null,
-                    checked = removeDownloads,
-                    onClick = {
-                        preferences.migrationFlags.getAndSet {
-                            if (removeDownloads) {
-                                it - MigrationFlag.REMOVE_DOWNLOAD
-                            } else {
-                                it + MigrationFlag.REMOVE_DOWNLOAD
+                                    },
+                                    label = { Text(stringResource(flag.getLabel())) },
+                                    leadingIcon = {
+                                        if (selected) {
+                                            Icon(
+                                                imageVector = MaterialSymbols.Rounded.Check,
+                                                contentDescription = null,
+                                            )
+                                        }
+                                    },
+                                )
                             }
-                        }
-                    },
-                )
-                MigrationSheetDividerItem()
+                    }
+                    val removeDownloads = MigrationFlag.REMOVE_DOWNLOAD in migrationFlags
+                    MigrationSheetSwitchItem(
+                        title = stringResource(MR.strings.migrationConfigScreen_removeDownloadsTitle),
+                        subtitle = null,
+                        checked = removeDownloads,
+                        onClick = {
+                            preferences.migrationFlags.getAndSet {
+                                if (removeDownloads) {
+                                    it - MigrationFlag.REMOVE_DOWNLOAD
+                                } else {
+                                    it + MigrationFlag.REMOVE_DOWNLOAD
+                                }
+                            }
+                        },
+                    )
+                }
                 OutlinedTextField(
                     state = extraSearchQueryState,
                     label = { Text(stringResource(MR.strings.migrationConfigScreen_additionalSearchQueryLabel)) },
@@ -131,32 +134,37 @@ fun MigrationConfigScreenSheet(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(
-                            horizontal = MaterialTheme.padding.medium,
-                            vertical = MaterialTheme.padding.extraSmall,
+                            horizontal = MihonTheme.padding.medium,
+                            vertical = MihonTheme.padding.extraSmall,
                         ),
                 )
-                MigrationSheetSwitchItem(
-                    title = stringResource(MR.strings.migrationConfigScreen_hideUnmatchedTitle),
-                    subtitle = null,
-                    preference = preferences.migrationHideUnmatched,
-                )
-                MigrationSheetSwitchItem(
-                    title = stringResource(MR.strings.migrationConfigScreen_hideWithoutUpdatesTitle),
-                    subtitle = stringResource(MR.strings.migrationConfigScreen_hideWithoutUpdatesSubtitle),
-                    preference = preferences.migrationHideWithoutUpdates,
-                )
-                MigrationSheetDividerItem()
-                MigrationSheetWarningItem(stringResource(MR.strings.migrationConfigScreen_enhancedOptionsWarning))
-                MigrationSheetSwitchItem(
-                    title = stringResource(MR.strings.migrationConfigScreen_deepSearchModeTitle),
-                    subtitle = stringResource(MR.strings.migrationConfigScreen_deepSearchModeSubtitle),
-                    preference = preferences.migrationDeepSearchMode,
-                )
-                MigrationSheetSwitchItem(
-                    title = stringResource(MR.strings.migrationConfigScreen_prioritizeByChaptersTitle),
-                    subtitle = stringResource(MR.strings.migrationConfigScreen_prioritizeByChaptersSubtitle),
-                    preference = preferences.migrationPrioritizeByChapters,
-                )
+                SheetCard {
+                    MigrationSheetSwitchItem(
+                        title = stringResource(MR.strings.migrationConfigScreen_hideUnmatchedTitle),
+                        subtitle = null,
+                        preference = preferences.migrationHideUnmatched,
+                    )
+                    MigrationSheetSwitchItem(
+                        title = stringResource(MR.strings.migrationConfigScreen_hideWithoutUpdatesTitle),
+                        subtitle = stringResource(MR.strings.migrationConfigScreen_hideWithoutUpdatesSubtitle),
+                        preference = preferences.migrationHideWithoutUpdates,
+                    )
+                }
+                SheetCard {
+                    MigrationSheetWarningItem(stringResource(MR.strings.migrationConfigScreen_enhancedOptionsWarning))
+                }
+                SheetCard {
+                    MigrationSheetSwitchItem(
+                        title = stringResource(MR.strings.migrationConfigScreen_deepSearchModeTitle),
+                        subtitle = stringResource(MR.strings.migrationConfigScreen_deepSearchModeSubtitle),
+                        preference = preferences.migrationDeepSearchMode,
+                    )
+                    MigrationSheetSwitchItem(
+                        title = stringResource(MR.strings.migrationConfigScreen_prioritizeByChaptersTitle),
+                        subtitle = stringResource(MR.strings.migrationConfigScreen_prioritizeByChaptersSubtitle),
+                        preference = preferences.migrationPrioritizeByChapters,
+                    )
+                }
             }
             HorizontalDivider()
             Button(
@@ -167,8 +175,8 @@ fun MigrationConfigScreenSheet(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(
-                        horizontal = MaterialTheme.padding.medium,
-                        vertical = MaterialTheme.padding.small,
+                        horizontal = MihonTheme.padding.medium,
+                        vertical = MihonTheme.padding.small,
                     ),
             ) {
                 Text(text = stringResource(MR.strings.migrationConfigScreen_continueButtonText))
@@ -198,23 +206,12 @@ private fun MigrationSheetSwitchItem(
     checked: Boolean,
     onClick: () -> Unit,
 ) {
-    ListItem(
-        modifier = Modifier.clickable(onClick = onClick),
-        trailingContent = {
-            Switch(
-                checked = checked,
-                onCheckedChange = null,
-            )
-        },
-        supportingContent = subtitle?.let { { Text(text = subtitle) } },
-        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-        content = { Text(text = title) },
+    SwitchPreference(
+        title = title,
+        summary = subtitle,
+        checked = checked,
+        onCheckedChange = { onClick() },
     )
-}
-
-@Composable
-private fun MigrationSheetDividerItem() {
-    HorizontalDivider(modifier = Modifier.padding(vertical = MaterialTheme.padding.extraSmall))
 }
 
 @Composable
@@ -226,14 +223,14 @@ private fun MigrationSheetWarningItem(
             Icon(
                 imageVector = MaterialSymbols.RoundedFilled.Warning,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.active,
+                tint = MihonTheme.colorScheme.active,
             )
         },
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
     ) {
         Text(
             text = text,
-            color = MaterialTheme.colorScheme.error,
+            color = MihonTheme.colorScheme.error,
             modifier = Modifier,
         )
     }

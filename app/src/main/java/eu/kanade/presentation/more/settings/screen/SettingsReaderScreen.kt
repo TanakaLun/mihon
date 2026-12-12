@@ -127,7 +127,7 @@ data object SettingsReaderScreen : SearchableSettings {
         val flashColorPref = readerPreferences.flashColor
 
         return Preference.PreferenceGroup(
-            title = "E-Ink",
+            title = stringResource(MR.strings.pref_category_eink),
             preferenceItems = listOf(
                 Preference.PreferenceItem.SwitchPreference(
                     preference = readerPreferences.flashOnPageChange,

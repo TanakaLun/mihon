@@ -24,6 +24,11 @@ class PluginComposeAndroid : Plugin<Project> {
             }
         }
 
+        configurations.configureEach {
+            exclude(mapOf("group" to "androidx.compose.material3"))
+            exclude(mapOf("group" to "org.jetbrains.compose.material3"))
+        }
+
         dependencies {
             implementation(platform(libs.androidx.compose.bom))
 

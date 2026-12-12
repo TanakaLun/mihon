@@ -7,11 +7,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.LocalTextStyle
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
@@ -25,11 +20,17 @@ import tachiyomi.presentation.core.components.CheckboxItem
 import tachiyomi.presentation.core.components.CollapsibleBox
 import tachiyomi.presentation.core.components.HeadingItem
 import tachiyomi.presentation.core.components.SelectItem
+import tachiyomi.presentation.core.components.SheetCard
 import tachiyomi.presentation.core.components.SortItem
 import tachiyomi.presentation.core.components.TextItem
 import tachiyomi.presentation.core.components.TriStateItem
 import tachiyomi.presentation.core.components.material.Button
+import tachiyomi.presentation.core.components.miuix.TextButton
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.LocalTextStyle
+import tachiyomi.presentation.core.theme.MihonTheme
+import top.yukonga.miuix.kmp.basic.HorizontalDivider
+import top.yukonga.miuix.kmp.basic.Text
 
 @Composable
 fun SourceFilterDialog(
@@ -41,19 +42,27 @@ fun SourceFilterDialog(
 ) {
     val updateFilters = { onUpdate(filters) }
 
+    val filterGroups = filters.fold(mutableListOf<MutableList<Filter<*>>>()) { groups, filter ->
+        if (filter is Filter.Header || filter is Filter.Separator || groups.isEmpty()) {
+            groups.add(mutableListOf())
+        }
+        if (filter !is Filter.Separator) groups.last().add(filter)
+        groups
+    }.filter { it.isNotEmpty() }
+
     AdaptiveSheet(onDismissRequest = onDismissRequest) {
         LazyColumn {
             stickyHeader {
                 Row(
                     modifier = Modifier
-                        .background(MaterialTheme.colorScheme.background)
+                        .background(top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme.surface)
                         .padding(8.dp),
                 ) {
                     TextButton(onClick = onReset) {
                         Text(
                             text = stringResource(MR.strings.action_reset),
                             style = LocalTextStyle.current.copy(
-                                color = MaterialTheme.colorScheme.primary,
+                                color = MihonTheme.colorScheme.primary,
                             ),
                         )
                     }
@@ -67,11 +76,17 @@ fun SourceFilterDialog(
                         Text(stringResource(MR.strings.action_filter))
                     }
                 }
-                HorizontalDivider()
             }
 
-            items(filters) {
-                FilterItem(it, updateFilters)
+            items(filterGroups) { group ->
+                val heading = group.firstOrNull() as? Filter.Header
+                if (heading != null) HeadingItem(heading.name)
+                val preferences = if (heading == null) group else group.drop(1)
+                if (preferences.isNotEmpty()) {
+                    SheetCard {
+                        preferences.forEach { FilterItem(it, updateFilters) }
+                    }
+                }
             }
         }
     }

@@ -161,9 +161,9 @@ sealed class Preference {
 
         data class InfoPreference(
             override val title: String,
+            override val subtitle: String? = null,
         ) : PreferenceItem<String, Unit>() {
             override val visible: Boolean = true
-            override val subtitle: String? = null
             override val icon: ImageVector? = null
             override val onValueChanged: suspend (value: String) -> Unit = {}
         }
@@ -184,5 +184,6 @@ sealed class Preference {
         override val visible: Boolean = true,
 
         val preferenceItems: List<PreferenceItem<out Any, out Any>>,
+        val isCard: Boolean = true,
     ) : Preference()
 }

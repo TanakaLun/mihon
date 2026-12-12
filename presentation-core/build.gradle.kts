@@ -16,7 +16,6 @@ kotlin {
             "-opt-in=androidx.compose.animation.graphics.ExperimentalAnimationGraphicsApi",
             "-opt-in=androidx.compose.foundation.ExperimentalFoundationApi",
             "-opt-in=androidx.compose.foundation.layout.ExperimentalLayoutApi",
-            "-opt-in=androidx.compose.material3.ExperimentalMaterial3Api",
             "-opt-in=androidx.compose.ui.ExperimentalComposeUiApi",
             "-opt-in=kotlinx.coroutines.FlowPreview",
         )
@@ -26,13 +25,15 @@ kotlin {
 dependencies {
     api(projects.core.common)
     api(projects.i18n)
+    api(libs.miuix.icons.symbol)
+    api(libs.miuix.nav)
+    api(libs.miuix.preference)
+    api(libs.miuix.ui)
     implementation(projects.icons.materialSymbols)
 
     // Compose
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.foundation)
-    implementation(libs.androidx.compose.material3)
-    api(libs.androidx.compose.material3NavSuite)
     implementation(libs.androidx.compose.animation)
     implementation(libs.androidx.compose.animationGraphics)
     debugImplementation(libs.androidx.compose.uiTooling)

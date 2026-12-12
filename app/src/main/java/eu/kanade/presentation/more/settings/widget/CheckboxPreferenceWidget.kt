@@ -1,10 +1,11 @@
 package eu.kanade.presentation.more.settings.widget
 
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Checkbox
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.state.ToggleableState
+import top.yukonga.miuix.kmp.basic.Checkbox
 
 @Composable
 fun CheckboxPreferenceWidget(
@@ -23,8 +24,8 @@ fun CheckboxPreferenceWidget(
         icon = icon,
         widget = {
             Checkbox(
-                checked = checked,
-                onCheckedChange = null,
+                state = if (checked) ToggleableState.On else ToggleableState.Off,
+                onClick = null,
                 enabled = enabled,
                 modifier = Modifier.padding(start = TrailingWidgetBuffer),
             )

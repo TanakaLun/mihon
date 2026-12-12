@@ -1,10 +1,10 @@
 package tachiyomi.presentation.core.components.material
 
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.unit.dp
+import tachiyomi.presentation.core.theme.MihonTheme
 
-val topSmallPaddingValues = PaddingValues(top = MaterialTheme.padding.small)
+val topSmallPaddingValues = PaddingValues(top = MihonTheme.padding.small)
 
 const val DISABLED_ALPHA = .38f
 const val SECONDARY_ALPHA = .78f
@@ -22,5 +22,5 @@ class Padding {
     val extraSmall = 4.dp
 }
 
-val MaterialTheme.padding: Padding
+val MihonTheme.padding: Padding
     get() = Padding()

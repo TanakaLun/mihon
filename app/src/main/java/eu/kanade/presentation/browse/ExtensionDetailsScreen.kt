@@ -14,17 +14,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Switch
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -61,10 +50,21 @@ import mihon.icons.materialsymbols.rounded.Eyeglasses2
 import mihon.icons.materialsymbols.rounded.Settings
 import tachiyomi.domain.source.model.legacyLang
 import tachiyomi.i18n.MR
-import tachiyomi.presentation.core.components.ScrollbarLazyColumn
+import tachiyomi.presentation.core.components.FastScrollLazyColumn
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.components.material.padding
+import tachiyomi.presentation.core.components.miuix.AlertDialog
+import tachiyomi.presentation.core.components.miuix.Button
+import tachiyomi.presentation.core.components.miuix.DialogAction
+import tachiyomi.presentation.core.components.miuix.IconButton
+import tachiyomi.presentation.core.components.miuix.OutlinedButton
+import tachiyomi.presentation.core.components.miuix.Switch
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.MihonTheme
+import top.yukonga.miuix.kmp.basic.HorizontalDivider
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.basic.VerticalDivider
 
 @Composable
 fun ExtensionDetailsScreen(
@@ -141,7 +141,7 @@ private fun ExtensionDetails(
     var showContentWarning by remember { mutableStateOf(false) }
     val contentWarning = extension.contentWarning.label
 
-    ScrollbarLazyColumn(
+    FastScrollLazyColumn(
         contentPadding = contentPadding,
     ) {
         if (extension.isObsolete) {
@@ -210,10 +210,10 @@ private fun DetailsHeader(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = MaterialTheme.padding.medium)
+                .padding(horizontal = MihonTheme.padding.medium)
                 .padding(
-                    top = MaterialTheme.padding.medium,
-                    bottom = MaterialTheme.padding.small,
+                    top = MihonTheme.padding.medium,
+                    bottom = MihonTheme.padding.small,
                 )
                 .clickable {
                     val extDebugInfo = buildString {
@@ -253,37 +253,37 @@ private fun DetailsHeader(
 
             Text(
                 text = extension.name,
-                style = MaterialTheme.typography.headlineSmall,
+                style = MihonTheme.typography.headlineSmall,
                 textAlign = TextAlign.Center,
             )
 
             Text(
                 text = extension.pkgName,
                 textAlign = TextAlign.Center,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MihonTheme.typography.bodySmall,
+                color = MihonTheme.colorScheme.onSurfaceVariant,
             )
 
             extension.store?.let { store ->
                 Text(
                     text = store.name,
                     modifier = Modifier
-                        .clip(MaterialTheme.shapes.small)
+                        .clip(MihonTheme.shapes.small)
                         .clickable(enabled = onClickStore != null) { onClickStore?.invoke() }
                         .padding(
-                            horizontal = MaterialTheme.padding.extraSmall,
-                            vertical = MaterialTheme.padding.extraSmall / 2,
+                            horizontal = MihonTheme.padding.extraSmall,
+                            vertical = MihonTheme.padding.extraSmall / 2,
                         ),
                     textAlign = TextAlign.Center,
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary,
+                    style = MihonTheme.typography.labelLarge,
+                    color = MihonTheme.colorScheme.primary,
                 )
             }
 
             if ((extension as? Extension.Loaded)?.isShared == false) {
                 ExtensionPill(
                     text = stringResource(MR.strings.ext_installer_private),
-                    modifier = Modifier.padding(top = MaterialTheme.padding.small),
+                    modifier = Modifier.padding(top = MihonTheme.padding.small),
                 )
             }
         }
@@ -292,8 +292,8 @@ private fun DetailsHeader(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(
-                    horizontal = MaterialTheme.padding.medium,
-                    vertical = MaterialTheme.padding.small,
+                    horizontal = MihonTheme.padding.medium,
+                    vertical = MihonTheme.padding.small,
                 ),
             horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically,
@@ -327,9 +327,9 @@ private fun DetailsHeader(
 
         Row(
             modifier = Modifier
-                .padding(horizontal = MaterialTheme.padding.medium)
-                .padding(top = MaterialTheme.padding.small),
-            horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.medium),
+                .padding(horizontal = MihonTheme.padding.medium)
+                .padding(top = MihonTheme.padding.small),
+            horizontalArrangement = Arrangement.spacedBy(MihonTheme.padding.medium),
         ) {
             OutlinedButton(
                 modifier = Modifier.weight(1f),
@@ -349,7 +349,7 @@ private fun DetailsHeader(
         }
 
         TextPreferenceWidget(
-            modifier = Modifier.padding(horizontal = MaterialTheme.padding.small),
+            modifier = Modifier.padding(horizontal = MihonTheme.padding.small),
             title = stringResource(MR.strings.pref_incognito_mode),
             subtitle = stringResource(MR.strings.pref_incognito_mode_extension_summary),
             icon = MaterialSymbols.Rounded.Eyeglasses2,
@@ -392,7 +392,7 @@ private fun InfoText(
         Text(
             text = primaryText,
             textAlign = TextAlign.Center,
-            style = MaterialTheme.typography.titleSmall,
+            style = MihonTheme.typography.titleSmall,
             color = primaryTextColor,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
@@ -401,8 +401,8 @@ private fun InfoText(
         Text(
             text = secondaryText + if (onClick != null) " ⓘ" else "",
             textAlign = TextAlign.Center,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
+            style = MihonTheme.typography.bodySmall,
+            color = MihonTheme.colorScheme.onSurface.copy(alpha = 0.5f),
         )
     }
 }
@@ -411,7 +411,7 @@ private fun InfoText(
 private fun InfoDivider() {
     VerticalDivider(
         modifier = Modifier
-            .padding(horizontal = MaterialTheme.padding.small)
+            .padding(horizontal = MihonTheme.padding.small)
             .height(24.dp),
     )
 }
@@ -441,7 +441,7 @@ private fun SourceSwitchPreference(
                         Icon(
                             imageVector = MaterialSymbols.Rounded.Settings,
                             contentDescription = stringResource(MR.strings.label_settings),
-                            tint = MaterialTheme.colorScheme.onSurface,
+                            tint = MihonTheme.colorScheme.onSurface,
                         )
                     }
                 }
@@ -464,20 +464,15 @@ private fun ContentWarningDialog(
     onClickConfirm: () -> Unit,
 ) {
     AlertDialog(
-        title = {
-            Text(
-                text = stringResource(label),
-                style = MaterialTheme.typography.titleMedium,
-            )
-        },
-        text = {
-            Text(text = stringResource(description))
-        },
-        confirmButton = {
-            TextButton(onClick = onClickConfirm) {
-                Text(text = stringResource(MR.strings.action_ok))
-            }
-        },
+        title = stringResource(label),
+        summary = stringResource(description),
         onDismissRequest = onClickConfirm,
+        actions = listOf(
+            DialogAction(
+                text = stringResource(MR.strings.action_ok),
+                onClick = onClickConfirm,
+                primary = true,
+            ),
+        ),
     )
 }

@@ -1,14 +1,12 @@
 package eu.kanade.presentation.components
 
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.DpOffset
 import eu.kanade.presentation.manga.DownloadAction
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
+import top.yukonga.miuix.kmp.basic.Text
 
 @Composable
 fun DownloadDropdownMenu(
@@ -16,34 +14,18 @@ fun DownloadDropdownMenu(
     expanded: Boolean,
     onDismissRequest: () -> Unit,
     onDownloadClicked: (DownloadAction) -> Unit,
-    offset: DpOffset? = null,
 ) {
-    if (offset != null) {
-        DropdownMenu(
-            expanded = expanded,
-            onDismissRequest = onDismissRequest,
-            modifier = modifier,
-            offset = offset,
-            content = {
-                DownloadDropdownMenuItems(
-                    onDismissRequest = onDismissRequest,
-                    onDownloadClicked = onDownloadClicked,
-                )
-            },
-        )
-    } else {
-        DropdownMenu(
-            expanded = expanded,
-            onDismissRequest = onDismissRequest,
-            modifier = modifier,
-            content = {
-                DownloadDropdownMenuItems(
-                    onDismissRequest = onDismissRequest,
-                    onDownloadClicked = onDownloadClicked,
-                )
-            },
-        )
-    }
+    DropdownMenu(
+        expanded = expanded,
+        onDismissRequest = onDismissRequest,
+        modifier = modifier,
+        content = {
+            DownloadDropdownMenuItems(
+                onDismissRequest = onDismissRequest,
+                onDownloadClicked = onDownloadClicked,
+            )
+        },
+    )
 }
 
 @Composable

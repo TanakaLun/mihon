@@ -9,13 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -25,6 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import eu.kanade.domain.manga.model.downloadedFilter
+import eu.kanade.presentation.components.DropdownMenuItem
 import eu.kanade.presentation.components.TabbedDialog
 import eu.kanade.presentation.components.TabbedDialogPaddings
 import mihon.icons.materialsymbols.MaterialSymbols
@@ -35,10 +29,17 @@ import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.CheckboxItem
 import tachiyomi.presentation.core.components.LabeledCheckbox
 import tachiyomi.presentation.core.components.RadioItem
+import tachiyomi.presentation.core.components.SheetCard
 import tachiyomi.presentation.core.components.SortItem
 import tachiyomi.presentation.core.components.TriStateItem
+import tachiyomi.presentation.core.components.miuix.AlertDialog
+import tachiyomi.presentation.core.components.miuix.DialogAction
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.MihonTheme
 import tachiyomi.presentation.core.theme.active
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.theme.LocalContentColor
 
 @Composable
 fun ChapterSettingsDialog(
@@ -93,34 +94,36 @@ fun ChapterSettingsDialog(
                 .padding(vertical = TabbedDialogPaddings.Vertical)
                 .verticalScroll(rememberScrollState()),
         ) {
-            when (page) {
-                0 -> {
-                    FilterPage(
-                        downloadFilter = manga?.downloadedFilter(downloadedOnly) ?: TriState.DISABLED,
-                        onDownloadFilterChanged = onDownloadFilterChanged
-                            .takeUnless { downloadedOnly },
-                        unreadFilter = manga?.unreadFilter ?: TriState.DISABLED,
-                        onUnreadFilterChanged = onUnreadFilterChanged,
-                        bookmarkedFilter = manga?.bookmarkedFilter ?: TriState.DISABLED,
-                        onBookmarkedFilterChanged = onBookmarkedFilterChanged,
-                        scanlatorFilterActive = scanlatorFilterActive,
-                        onScanlatorFilterClicked = onScanlatorFilterClicked,
-                    )
-                }
-                1 -> {
-                    SortPage(
-                        sortingMode = manga?.sorting ?: 0,
-                        sortDescending = manga?.sortDescending() ?: false,
-                        onItemSelected = onSortModeChanged,
-                    )
-                }
-                2 -> {
-                    DisplayPage(
-                        displayMode = manga?.displayMode ?: 0,
-                        onItemSelected = onDisplayModeChanged,
-                        showChapterThumbnail = manga?.showChapterThumbnail == true,
-                        onChapterThumbnailChanged = onChapterThumbnailChanged,
-                    )
+            SheetCard {
+                when (page) {
+                    0 -> {
+                        FilterPage(
+                            downloadFilter = manga?.downloadedFilter(downloadedOnly) ?: TriState.DISABLED,
+                            onDownloadFilterChanged = onDownloadFilterChanged
+                                .takeUnless { downloadedOnly },
+                            unreadFilter = manga?.unreadFilter ?: TriState.DISABLED,
+                            onUnreadFilterChanged = onUnreadFilterChanged,
+                            bookmarkedFilter = manga?.bookmarkedFilter ?: TriState.DISABLED,
+                            onBookmarkedFilterChanged = onBookmarkedFilterChanged,
+                            scanlatorFilterActive = scanlatorFilterActive,
+                            onScanlatorFilterClicked = onScanlatorFilterClicked,
+                        )
+                    }
+                    1 -> {
+                        SortPage(
+                            sortingMode = manga?.sorting ?: 0,
+                            sortDescending = manga?.sortDescending() ?: false,
+                            onItemSelected = onSortModeChanged,
+                        )
+                    }
+                    2 -> {
+                        DisplayPage(
+                            displayMode = manga?.displayMode ?: 0,
+                            onItemSelected = onDisplayModeChanged,
+                            showChapterThumbnail = manga?.showChapterThumbnail == true,
+                            onChapterThumbnailChanged = onChapterThumbnailChanged,
+                        )
+                    }
                 }
             }
         }
@@ -176,14 +179,14 @@ fun ScanlatorFilterItem(
             imageVector = MaterialSymbols.Rounded.Group,
             contentDescription = null,
             tint = if (active) {
-                MaterialTheme.colorScheme.active
+                MihonTheme.colorScheme.active
             } else {
                 LocalContentColor.current
             },
         )
         Text(
             text = stringResource(MR.strings.scanlator),
-            style = MaterialTheme.typography.bodyMedium,
+            style = MihonTheme.typography.bodyMedium,
         )
     }
 }
@@ -242,34 +245,28 @@ private fun SetAsDefaultDialog(
 
     AlertDialog(
         onDismissRequest = onDismissRequest,
-        title = { Text(text = stringResource(MR.strings.chapter_settings)) },
-        text = {
-            Column(
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Text(text = stringResource(MR.strings.confirm_set_chapter_settings))
-
-                LabeledCheckbox(
-                    label = stringResource(MR.strings.also_set_chapter_settings_for_library),
-                    checked = optionalChecked,
-                    onCheckedChange = { optionalChecked = it },
-                )
-            }
+        title = stringResource(MR.strings.chapter_settings),
+        summary = stringResource(MR.strings.confirm_set_chapter_settings),
+        content = {
+            LabeledCheckbox(
+                label = stringResource(MR.strings.also_set_chapter_settings_for_library),
+                checked = optionalChecked,
+                onCheckedChange = { optionalChecked = it },
+            )
         },
-        dismissButton = {
-            TextButton(onClick = onDismissRequest) {
-                Text(text = stringResource(MR.strings.action_cancel))
-            }
-        },
-        confirmButton = {
-            TextButton(
+        actions = listOf(
+            DialogAction(
+                text = stringResource(MR.strings.action_cancel),
+                onClick = onDismissRequest,
+            ),
+            DialogAction(
+                text = stringResource(MR.strings.action_ok),
                 onClick = {
                     onConfirmed(optionalChecked)
                     onDismissRequest()
                 },
-            ) {
-                Text(text = stringResource(MR.strings.action_ok))
-            }
-        },
+                primary = true,
+            ),
+        ),
     )
 }

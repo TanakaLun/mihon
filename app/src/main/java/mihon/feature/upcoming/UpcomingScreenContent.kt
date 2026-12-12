@@ -7,10 +7,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.Badge
-import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -37,8 +33,13 @@ import tachiyomi.presentation.core.components.FastScrollLazyColumn
 import tachiyomi.presentation.core.components.TwoPanelBox
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.components.material.padding
+import tachiyomi.presentation.core.components.miuix.Badge
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.MihonTheme
 import tachiyomi.presentation.core.theme.active
+import top.yukonga.miuix.kmp.basic.ScrollBehavior
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.theme.LocalContentColor
 
 @Composable
 fun UpcomingScreenContent(
@@ -59,8 +60,9 @@ fun UpcomingScreenContent(
         }
     }
     Scaffold(
-        topBar = {
+        topBar = { scrollBehavior ->
             UpcomingToolbar(
+                scrollBehavior = scrollBehavior,
                 hasFilters = hasActiveFilters,
                 onClickFilter = onClickFilter,
             )
@@ -95,6 +97,7 @@ fun UpcomingScreenContent(
 
 @Composable
 private fun UpcomingToolbar(
+    scrollBehavior: ScrollBehavior,
     hasFilters: Boolean,
     onClickFilter: () -> Unit,
 ) {
@@ -103,6 +106,7 @@ private fun UpcomingToolbar(
 
     AppBar(
         title = stringResource(MR.strings.label_upcoming),
+        scrollBehavior = scrollBehavior,
         navigateUp = navigator::pop,
         actions = {
             AppBarActions(
@@ -110,7 +114,7 @@ private fun UpcomingToolbar(
                     AppBar.Action(
                         title = stringResource(MR.strings.action_filter),
                         icon = MaterialSymbols.Rounded.FilterList,
-                        iconTint = if (hasFilters) MaterialTheme.colorScheme.active else LocalContentColor.current,
+                        iconTint = if (hasFilters) MihonTheme.colorScheme.active else LocalContentColor.current,
                         onClick = onClickFilter,
                     ),
                     AppBar.Action(
@@ -136,15 +140,15 @@ private fun DateHeading(
         Text(
             text = relativeDateText(date),
             modifier = Modifier
-                .padding(MaterialTheme.padding.small)
-                .padding(start = MaterialTheme.padding.small),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                .padding(MihonTheme.padding.small)
+                .padding(start = MihonTheme.padding.small),
+            color = MihonTheme.colorScheme.onSurfaceVariant,
             fontWeight = FontWeight.SemiBold,
-            style = MaterialTheme.typography.bodyMedium,
+            style = MihonTheme.typography.bodyMedium,
         )
         Badge(
-            containerColor = MaterialTheme.colorScheme.primary,
-            contentColor = MaterialTheme.colorScheme.onPrimary,
+            containerColor = MihonTheme.colorScheme.primary,
+            contentColor = MihonTheme.colorScheme.onPrimary,
         ) {
             Text("$mangaCount")
         }

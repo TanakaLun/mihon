@@ -15,12 +15,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ProgressIndicatorDefaults
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -30,6 +24,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.tooling.preview.Preview
+import tachiyomi.presentation.core.components.miuix.Button
+import tachiyomi.presentation.core.components.miuix.CircularProgressIndicator
+import tachiyomi.presentation.core.theme.MihonTheme
+import top.yukonga.miuix.kmp.basic.Scaffold
+import top.yukonga.miuix.kmp.basic.Text
 
 /**
  * A combined [CircularProgressIndicator] that always rotates.
@@ -64,7 +63,7 @@ fun CombinedCircularProgressIndicator(
             )
             val animatedProgress by animateFloatAsState(
                 targetValue = progress(),
-                animationSpec = ProgressIndicatorDefaults.ProgressAnimationSpec,
+                animationSpec = tween(durationMillis = 1000),
                 label = "progress",
             )
             CircularProgressIndicator(
@@ -79,7 +78,7 @@ fun CombinedCircularProgressIndicator(
 @Composable
 private fun CombinedCircularProgressIndicatorPreview() {
     var progress by remember { mutableFloatStateOf(0f) }
-    MaterialTheme {
+    MihonTheme {
         Scaffold(
             bottomBar = {
                 Button(

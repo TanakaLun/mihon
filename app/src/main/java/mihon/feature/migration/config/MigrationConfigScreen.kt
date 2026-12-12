@@ -9,14 +9,6 @@ import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ElevatedCard
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SmallExtendedFloatingActionButton
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
@@ -70,9 +62,17 @@ import tachiyomi.presentation.core.components.FastScrollLazyColumn
 import tachiyomi.presentation.core.components.Pill
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.components.material.padding
+import tachiyomi.presentation.core.components.miuix.ElevatedCard
+import tachiyomi.presentation.core.components.miuix.ListItem
+import tachiyomi.presentation.core.components.miuix.ListItemDefaults
+import tachiyomi.presentation.core.components.miuix.SmallExtendedFloatingActionButton
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.LoadingScreen
+import tachiyomi.presentation.core.theme.MihonTheme
 import tachiyomi.presentation.core.util.shouldExpandFAB
+import top.yukonga.miuix.kmp.basic.HorizontalDivider
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.Text
 
 @Composable
 fun MigrationConfigScreen(mangaIds: List<Long>) {
@@ -185,9 +185,9 @@ fun MigrationConfigScreen(mangaIds: List<Long>) {
                                     MR.strings.migrationConfigScreen_availableHeader
                                 },
                             ),
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = MihonTheme.typography.bodyMedium,
                             modifier = Modifier
-                                .padding(MaterialTheme.padding.medium)
+                                .padding(MihonTheme.padding.medium)
                                 .animateItem(),
                         )
                     }
@@ -248,7 +248,7 @@ private fun LazyItemScope.SourceItemContainer(
         ElevatedCard(
             shape = shape,
             modifier = Modifier
-                .padding(horizontal = MaterialTheme.padding.medium)
+                .padding(horizontal = MihonTheme.padding.medium)
                 .animateItem(),
         ) {
             SourceItem(
@@ -262,7 +262,7 @@ private fun LazyItemScope.SourceItemContainer(
     }
 
     if (!lastItem) {
-        HorizontalDivider(modifier = Modifier.padding(horizontal = MaterialTheme.padding.medium))
+        HorizontalDivider(modifier = Modifier.padding(horizontal = MihonTheme.padding.medium))
     }
 }
 
@@ -292,7 +292,7 @@ private fun SourceItem(
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
     ) {
         Row(
-            horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
+            horizontalArrangement = Arrangement.spacedBy(MihonTheme.padding.small),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             SourceIcon(source = source.source)
@@ -300,13 +300,13 @@ private fun SourceItem(
                 text = source.name,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                style = MaterialTheme.typography.bodyMedium,
+                style = MihonTheme.typography.bodyMedium,
                 modifier = Modifier.weight(1f),
             )
             if (showLanguage) {
                 Pill(
                     text = LocaleHelper.getShortDisplayName(source.shortLanguage, uppercase = true),
-                    style = MaterialTheme.typography.bodySmall,
+                    style = MihonTheme.typography.bodySmall,
                 )
             }
         }

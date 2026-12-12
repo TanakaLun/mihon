@@ -6,13 +6,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LocalTextStyle
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -27,16 +20,23 @@ import mihon.icons.materialsymbols.roundedfilled.Keep
 import tachiyomi.domain.source.model.Pin
 import tachiyomi.domain.source.model.Source
 import tachiyomi.i18n.MR
-import tachiyomi.presentation.core.components.ScrollbarLazyColumn
+import tachiyomi.presentation.core.components.FastScrollLazyColumn
 import tachiyomi.presentation.core.components.material.SECONDARY_ALPHA
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.components.material.topSmallPaddingValues
+import tachiyomi.presentation.core.components.miuix.AlertDialog
+import tachiyomi.presentation.core.components.miuix.IconButton
+import tachiyomi.presentation.core.components.miuix.TextButton
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.EmptyScreen
 import tachiyomi.presentation.core.screens.LoadingScreen
+import tachiyomi.presentation.core.theme.LocalTextStyle
+import tachiyomi.presentation.core.theme.MihonTheme
 import tachiyomi.presentation.core.theme.header
 import tachiyomi.presentation.core.util.plus
 import tachiyomi.source.local.isLocal
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.Text
 
 @Composable
 fun SourcesScreen(
@@ -53,7 +53,7 @@ fun SourcesScreen(
             modifier = Modifier.padding(contentPadding),
         )
         else -> {
-            ScrollbarLazyColumn(
+            FastScrollLazyColumn(
                 contentPadding = contentPadding + topSmallPaddingValues,
             ) {
                 items(
@@ -101,8 +101,8 @@ private fun SourceHeader(
     Text(
         text = LocaleHelper.getSourceDisplayName(language, context),
         modifier = modifier
-            .padding(horizontal = MaterialTheme.padding.medium, vertical = MaterialTheme.padding.small),
-        style = MaterialTheme.typography.header,
+            .padding(horizontal = MihonTheme.padding.medium, vertical = MihonTheme.padding.small),
+        style = MihonTheme.typography.header,
     )
 }
 
@@ -125,7 +125,7 @@ private fun SourceItem(
                     Text(
                         text = stringResource(MR.strings.latest),
                         style = LocalTextStyle.current.copy(
-                            color = MaterialTheme.colorScheme.primary,
+                            color = MihonTheme.colorScheme.primary,
                         ),
                     )
                 }
@@ -145,9 +145,9 @@ private fun SourcePinButton(
 ) {
     val icon = if (isPinned) MaterialSymbols.RoundedFilled.Keep else MaterialSymbols.Rounded.Keep
     val tint = if (isPinned) {
-        MaterialTheme.colorScheme.primary
+        MihonTheme.colorScheme.primary
     } else {
-        MaterialTheme.colorScheme.onBackground.copy(
+        MihonTheme.colorScheme.onBackground.copy(
             alpha = SECONDARY_ALPHA,
         )
     }
@@ -169,10 +169,8 @@ fun SourceOptionsDialog(
     onDismiss: () -> Unit,
 ) {
     AlertDialog(
-        title = {
-            Text(text = source.visualName)
-        },
-        text = {
+        title = source.visualName,
+        content = {
             Column {
                 val textId = if (Pin.Pinned in source.pin) MR.strings.action_unpin else MR.strings.action_pin
                 Text(
@@ -194,7 +192,6 @@ fun SourceOptionsDialog(
             }
         },
         onDismissRequest = onDismiss,
-        confirmButton = {},
     )
 }
 

@@ -2,9 +2,9 @@
 # Used in [/gradle/build-config/src/main/kotlin/PluginKotlinMultiplatform.kt]
 android-sdk-min = "26"
 android-sdk-compile = "37.2"
-android-sdk-target = "36"
+android-sdk-target = "37"
 android-ndk = "29.0.14206865"
-java = "17"
+java = "21"
 
 [plugins]
 android-application = { id = "mihon.plugins.android.application" }

@@ -27,8 +27,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.AbsoluteAlignment
@@ -45,6 +43,8 @@ import eu.kanade.tachiyomi.ui.reader.setting.ReaderOrientation
 import eu.kanade.tachiyomi.ui.reader.setting.ReadingMode
 import mihon.presentation.core.util.isTabletUi
 import tachiyomi.presentation.core.components.material.padding
+import tachiyomi.presentation.core.theme.MihonTheme
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 private val readerBarsSlideAnimationSpec = tween<IntOffset>(200)
 private val readerBarsFadeAnimationSpec = tween<Float>(150)
@@ -87,8 +87,7 @@ fun ReaderAppBars(
     onClickCropBorder: () -> Unit,
     onClickSettings: () -> Unit,
 ) {
-    val backgroundColor = MaterialTheme.colorScheme
-        .surfaceColorAtElevation(3.dp)
+    val backgroundColor = MiuixTheme.colorScheme.surfaceContainer
         .copy(alpha = if (isSystemInDarkTheme()) 0.9f else 0.95f)
     val navigatorInsets = WindowInsets.navigationBars.union(WindowInsets.displayCutout)
 
@@ -132,7 +131,7 @@ fun ReaderAppBars(
                             fadeOut(readerBarsFadeAnimationSpec),
                     ) {
                         Row {
-                            Spacer(modifier = Modifier.width(MaterialTheme.padding.small))
+                            Spacer(modifier = Modifier.width(MihonTheme.padding.small))
                             Box(
                                 modifier = Modifier.fillMaxHeight(),
                                 contentAlignment = Alignment.BottomCenter,
@@ -183,7 +182,7 @@ fun ReaderAppBars(
             enter = slideInVertically(readerBarsSlideAnimationSpec) { it } + fadeIn(readerBarsFadeAnimationSpec),
             exit = slideOutVertically(readerBarsSlideAnimationSpec) { it } + fadeOut(readerBarsFadeAnimationSpec),
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small)) {
+            Column(verticalArrangement = Arrangement.spacedBy(MihonTheme.padding.small)) {
                 if (showAutoScrollControls && chapterNavigatorType.isHorizontal()) {
                     AutoScrollControls(
                         onFaster = onAutoScrollFaster,
@@ -212,7 +211,7 @@ fun ReaderAppBars(
                     modifier = Modifier
                         .fillMaxWidth()
                         .background(backgroundColor)
-                        .padding(horizontal = MaterialTheme.padding.small)
+                        .padding(horizontal = MihonTheme.padding.small)
                         .windowInsetsPadding(WindowInsets.navigationBars),
                     readingMode = readingMode,
                     onClickReadingMode = onClickReadingMode,

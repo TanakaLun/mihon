@@ -15,13 +15,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
-import androidx.compose.material3.ColorScheme
-import androidx.compose.material3.ElevatedButton
-import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ProvideTextStyle
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
@@ -38,13 +31,16 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import tachiyomi.presentation.core.theme.AppColorScheme
+import tachiyomi.presentation.core.theme.MihonTheme
+import tachiyomi.presentation.core.theme.ProvideTextStyle
 import tachiyomi.presentation.core.util.animateElevation
-import androidx.compose.material3.ButtonDefaults as M3ButtonDefaults
+import top.yukonga.miuix.kmp.theme.LocalContentColor
+import tachiyomi.presentation.core.components.miuix.ButtonDefaults as M3ButtonDefaults
 
 /**
  * TextButton with additional onLongClick functionality.
  *
- * @see androidx.compose.material3.TextButton
  */
 @Composable
 fun TextButton(
@@ -58,9 +54,9 @@ fun TextButton(
     border: BorderStroke? = null,
     colors: ButtonColors = ButtonColors(
         containerColor = Color.Transparent,
-        contentColor = MaterialTheme.colorScheme.primary,
+        contentColor = MihonTheme.colorScheme.primary,
         disabledContainerColor = Color.Transparent,
-        disabledContentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = DISABLED_ALPHA),
+        disabledContentColor = MihonTheme.colorScheme.onSurface.copy(alpha = DISABLED_ALPHA),
     ),
     contentPadding: PaddingValues = M3ButtonDefaults.TextButtonContentPadding,
     content: @Composable RowScope.() -> Unit,
@@ -81,7 +77,6 @@ fun TextButton(
 /**
  * Button with additional onLongClick functionality.
  *
- * @see androidx.compose.material3.TextButton
  */
 @Composable
 fun Button(
@@ -114,7 +109,7 @@ fun Button(
         enabled = enabled,
     ) {
         CompositionLocalProvider(LocalContentColor provides contentColor) {
-            ProvideTextStyle(value = MaterialTheme.typography.labelLarge) {
+            ProvideTextStyle(value = MihonTheme.typography.labelLarge) {
                 Row(
                     Modifier.defaultMinSize(
                         minWidth = M3ButtonDefaults.MinWidth,
@@ -142,10 +137,10 @@ object ButtonDefaults {
      */
     @Composable
     fun buttonColors(
-        containerColor: Color = MaterialTheme.colorScheme.primary,
-        contentColor: Color = MaterialTheme.colorScheme.onPrimary,
-        disabledContainerColor: Color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f),
-        disabledContentColor: Color = MaterialTheme.colorScheme.onSurface.copy(alpha = DISABLED_ALPHA),
+        containerColor: Color = MihonTheme.colorScheme.primary,
+        contentColor: Color = MihonTheme.colorScheme.onPrimary,
+        disabledContainerColor: Color = MihonTheme.colorScheme.onSurface.copy(alpha = 0.12f),
+        disabledContentColor: Color = MihonTheme.colorScheme.onSurface.copy(alpha = DISABLED_ALPHA),
     ): ButtonColors = ButtonColors(
         containerColor = containerColor,
         contentColor = contentColor,

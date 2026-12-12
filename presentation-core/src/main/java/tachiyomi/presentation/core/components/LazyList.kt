@@ -1,73 +1,28 @@
 package tachiyomi.presentation.core.components
 
-import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.calculateEndPadding
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.nonInteractiveScrollbar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
-
-/**
- * LazyColumn with scrollbar.
- */
-@Composable
-fun ScrollbarLazyColumn(
-    modifier: Modifier = Modifier,
-    state: LazyListState = rememberLazyListState(),
-    contentPadding: PaddingValues = PaddingValues(0.dp),
-    reverseLayout: Boolean = false,
-    verticalArrangement: Arrangement.Vertical =
-        if (!reverseLayout) Arrangement.Top else Arrangement.Bottom,
-    horizontalAlignment: Alignment.Horizontal = Alignment.Start,
-    userScrollEnabled: Boolean = true,
-    content: LazyListScope.() -> Unit,
-) {
-    Box(
-        modifier = modifier,
-        propagateMinConstraints = true,
-    ) {
-        LazyColumn(
-            state = state,
-            contentPadding = contentPadding,
-            reverseLayout = reverseLayout,
-            verticalArrangement = verticalArrangement,
-            horizontalAlignment = horizontalAlignment,
-            userScrollEnabled = userScrollEnabled,
-            content = content,
-        )
-        state.scrollIndicatorState?.let { indicatorState ->
-            val layoutDirection = LocalLayoutDirection.current
-            Spacer(
-                modifier = Modifier
-                    .matchParentSize()
-                    .padding(
-                        top = contentPadding.calculateTopPadding(),
-                        bottom = contentPadding.calculateBottomPadding(),
-                        end = contentPadding.calculateEndPadding(layoutDirection),
-                    )
-                    .nonInteractiveScrollbar(
-                        state = indicatorState,
-                        orientation = Orientation.Vertical,
-                    ),
-            )
-        }
-    }
-}
+import top.yukonga.miuix.kmp.basic.ScrollBehavior
+import top.yukonga.miuix.kmp.basic.VerticalScrollBar
+import top.yukonga.miuix.kmp.basic.rememberScrollBarAdapter
+import top.yukonga.miuix.kmp.interfaces.ExperimentalScrollBarApi
+import top.yukonga.miuix.kmp.utils.overScrollVertical
 
 /**
  * LazyColumn with fast scroller.
  */
+@OptIn(ExperimentalScrollBarApi::class)
 @Composable
 fun FastScrollLazyColumn(
     modifier: Modifier = Modifier,
@@ -80,20 +35,31 @@ fun FastScrollLazyColumn(
     userScrollEnabled: Boolean = true,
     content: LazyListScope.() -> Unit,
 ) {
-    VerticalFastScroller(
-        listState = state,
-        modifier = modifier,
-        topContentPadding = contentPadding.calculateTopPadding(),
-        endContentPadding = contentPadding.calculateEndPadding(LocalLayoutDirection.current),
-    ) {
+    val topAppBarScrollBehavior = LocalTopAppBarScrollBehavior.current
+    Box(modifier = modifier.fillMaxSize()) {
         LazyColumn(
             state = state,
+            modifier = if (topAppBarScrollBehavior != null) {
+                Modifier.fillMaxSize().pageScrollModifiers(
+                    showTopAppBar = true,
+                    scrollBehavior = topAppBarScrollBehavior,
+                )
+            } else {
+                Modifier.fillMaxSize().overScrollVertical()
+            },
             contentPadding = contentPadding,
+            overscrollEffect = null,
             reverseLayout = reverseLayout,
             verticalArrangement = verticalArrangement,
             horizontalAlignment = horizontalAlignment,
             userScrollEnabled = userScrollEnabled,
             content = content,
+        )
+        VerticalScrollBar(
+            adapter = rememberScrollBarAdapter(state),
+            modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight(),
+            trackPadding = contentPadding,
+            topAppBarScrollBehavior = topAppBarScrollBehavior,
         )
     }
 }

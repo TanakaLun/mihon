@@ -26,11 +26,10 @@ fun DeepLinkScreen(query: String) {
     val viewModel = assistedMetroViewModel<DeepLinkViewModel, DeepLinkViewModel.Factory> { create(query = query) }
     val state by viewModel.state.collectAsState()
     Scaffold(
-        topBar = { scrollBehavior ->
+        topBar = {
             AppBar(
                 title = stringResource(MR.strings.action_search_hint),
                 navigateUp = navigator::pop,
-                scrollBehavior = scrollBehavior,
             )
         },
     ) { contentPadding ->

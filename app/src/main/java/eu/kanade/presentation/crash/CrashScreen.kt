@@ -4,8 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -22,6 +20,8 @@ import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.InfoScreen
+import tachiyomi.presentation.core.theme.MihonTheme
+import top.yukonga.miuix.kmp.basic.Text
 
 @Composable
 fun CrashScreen(
@@ -47,16 +47,16 @@ fun CrashScreen(
     ) {
         Box(
             modifier = Modifier
-                .padding(vertical = MaterialTheme.padding.small)
-                .clip(MaterialTheme.shapes.small)
+                .padding(vertical = MihonTheme.padding.small)
+                .clip(MihonTheme.shapes.small)
                 .fillMaxSize()
-                .background(MaterialTheme.colorScheme.surfaceVariant),
+                .background(MihonTheme.colorScheme.surfaceVariant),
         ) {
             Text(
                 text = exception.toString(),
                 modifier = Modifier
-                    .padding(all = MaterialTheme.padding.small),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    .padding(all = MihonTheme.padding.small),
+                color = MihonTheme.colorScheme.onSurfaceVariant,
             )
         }
     }

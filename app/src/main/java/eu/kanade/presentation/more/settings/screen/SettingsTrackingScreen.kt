@@ -3,23 +3,12 @@ package eu.kanade.presentation.more.settings.screen
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
-import androidx.compose.foundation.text.input.TextObfuscationMode
 import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedSecureTextField
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
@@ -28,7 +17,6 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.platform.LocalContext
@@ -37,7 +25,8 @@ import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.domain.track.model.AutoTrackState
@@ -60,12 +49,15 @@ import kotlinx.serialization.Serializable
 import mihon.app.di.appGraph
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.automirroredrounded.Help
-import mihon.icons.materialsymbols.rounded.Close
 import mihon.icons.materialsymbols.roundedfilled.Visibility
 import mihon.icons.materialsymbols.roundedfilled.VisibilityOff
 import tachiyomi.i18n.MR
-import tachiyomi.presentation.core.components.material.padding
+import tachiyomi.presentation.core.components.miuix.AlertDialog
+import tachiyomi.presentation.core.components.miuix.DialogAction
+import tachiyomi.presentation.core.components.miuix.IconButton
 import tachiyomi.presentation.core.i18n.stringResource
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.TextField
 
 @Serializable
 data object SettingsTrackingScreen : SearchableSettings {
@@ -118,13 +110,13 @@ data object SettingsTrackingScreen : SearchableSettings {
                 val acceptedSources = (service as EnhancedTracker).getAcceptedSources()
                 installedSources.any { it.id in acceptedSources }
             }
-        var enhancedTrackerInfo = stringResource(MR.strings.enhanced_tracking_info)
-        if (enhancedTrackers.second.isNotEmpty()) {
-            val missingSourcesInfo = stringResource(
+        val missingSourcesInfo = if (enhancedTrackers.second.isNotEmpty()) {
+            stringResource(
                 MR.strings.enhanced_services_not_installed,
                 enhancedTrackers.second.joinToString { it.name },
             )
-            enhancedTrackerInfo += "\n\n$missingSourcesInfo"
+        } else {
+            null
         }
 
         return listOf(
@@ -199,7 +191,12 @@ data object SettingsTrackingScreen : SearchableSettings {
                                 login = { (service as EnhancedTracker).loginNoop() },
                                 logout = service::logout,
                             )
-                        } + listOf(Preference.PreferenceItem.InfoPreference(enhancedTrackerInfo))
+                        } + listOf(
+                        Preference.PreferenceItem.InfoPreference(
+                            title = stringResource(MR.strings.enhanced_tracking_info),
+                            subtitle = missingSourcesInfo,
+                        ),
+                    )
                     ),
             ),
         )
@@ -217,44 +214,31 @@ data object SettingsTrackingScreen : SearchableSettings {
         val username = rememberTextFieldState(tracker.getUsername())
         val password = rememberTextFieldState(tracker.getPassword())
         var processing by remember { mutableStateOf(false) }
-        var inputError by remember { mutableStateOf(false) }
 
         AlertDialog(
             onDismissRequest = onDismissRequest,
-            title = {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = stringResource(MR.strings.login_title, tracker.name),
-                        modifier = Modifier.weight(1f),
-                    )
-                    IconButton(onClick = onDismissRequest) {
-                        Icon(
-                            imageVector = MaterialSymbols.Rounded.Close,
-                            contentDescription = stringResource(MR.strings.action_close),
-                        )
-                    }
-                }
-            },
-            text = {
+            title = stringResource(MR.strings.login_title, tracker.name),
+            dismissible = !processing,
+            content = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    OutlinedTextField(
+                    TextField(
                         modifier = Modifier
                             .fillMaxWidth()
                             .semantics { contentType = ContentType.Username + ContentType.EmailAddress },
                         state = username,
-                        label = { Text(text = stringResource(uNameStringRes)) },
+                        label = stringResource(uNameStringRes),
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
                         lineLimits = TextFieldLineLimits.SingleLine,
-                        isError = inputError && !processing,
                     )
 
                     var hidePassword by remember { mutableStateOf(true) }
-                    OutlinedSecureTextField(
+                    TextField(
                         modifier = Modifier
                             .fillMaxWidth()
                             .semantics { contentType = ContentType.Password },
-                        state = password,
-                        label = { Text(text = stringResource(MR.strings.password)) },
+                        value = password.text.toString(),
+                        onValueChange = { password.setTextAndPlaceCursorAtEnd(it) },
+                        label = stringResource(MR.strings.password),
                         trailingIcon = {
                             IconButton(onClick = { hidePassword = !hidePassword }) {
                                 Icon(
@@ -267,42 +251,36 @@ data object SettingsTrackingScreen : SearchableSettings {
                                 )
                             }
                         },
-                        textObfuscationMode = if (hidePassword) {
-                            TextObfuscationMode.Hidden
+                        visualTransformation = if (hidePassword) {
+                            PasswordVisualTransformation()
                         } else {
-                            TextObfuscationMode.Visible
+                            VisualTransformation.None
                         },
                         keyboardOptions = KeyboardOptions(
                             keyboardType = KeyboardType.Password,
                             imeAction = ImeAction.Done,
                         ),
-                        isError = inputError && !processing,
+                        singleLine = true,
                     )
                 }
             },
-            confirmButton = {
-                Button(
-                    modifier = Modifier.fillMaxWidth(),
+            actions = listOf(
+                DialogAction(
+                    text = stringResource(if (processing) MR.strings.logging_in else MR.strings.login),
+                    primary = true,
                     enabled = !processing && username.text.isNotBlank() && password.text.isNotBlank(),
                     onClick = {
-                        scope.launch(Dispatchers.IO) {
+                        scope.launch {
                             processing = true
-                            val result = checkLogin(
-                                context = context,
-                                tracker = tracker,
-                                username = username.text.toString(),
-                                password = password.text.toString(),
-                            )
-                            inputError = !result
+                            val result = withContext(Dispatchers.IO) {
+                                checkLogin(context, tracker, username.text.toString(), password.text.toString())
+                            }
                             if (result) onDismissRequest()
                             processing = false
                         }
                     },
-                ) {
-                    val id = if (processing) MR.strings.logging_in else MR.strings.login
-                    Text(text = stringResource(id))
-                }
-            },
+                ),
+            ),
         )
     }
 
@@ -331,37 +309,15 @@ data object SettingsTrackingScreen : SearchableSettings {
         val context = LocalContext.current
         AlertDialog(
             onDismissRequest = onDismissRequest,
-            title = {
-                Text(
-                    text = stringResource(MR.strings.logout_title, tracker.name),
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            },
-            confirmButton = {
-                Row(horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.extraSmall)) {
-                    OutlinedButton(
-                        modifier = Modifier.weight(1f),
-                        onClick = onDismissRequest,
-                    ) {
-                        Text(text = stringResource(MR.strings.action_cancel))
-                    }
-                    Button(
-                        modifier = Modifier.weight(1f),
-                        onClick = {
-                            tracker.logout()
-                            onDismissRequest()
-                            context.toast(MR.strings.logout_success)
-                        },
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.error,
-                            contentColor = MaterialTheme.colorScheme.onError,
-                        ),
-                    ) {
-                        Text(text = stringResource(MR.strings.logout))
-                    }
-                }
-            },
+            title = stringResource(MR.strings.logout_title, tracker.name),
+            actions = listOf(
+                DialogAction(text = stringResource(MR.strings.action_cancel), onClick = onDismissRequest),
+                DialogAction(text = stringResource(MR.strings.logout), primary = true, onClick = {
+                    tracker.logout()
+                    onDismissRequest()
+                    context.toast(MR.strings.logout_success)
+                }),
+            ),
         )
     }
 }

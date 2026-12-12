@@ -18,8 +18,6 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -48,9 +46,11 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.launch
 import tachiyomi.presentation.core.components.material.padding
+import tachiyomi.presentation.core.theme.MihonTheme
 import tachiyomi.presentation.core.util.clearFocusOnSoftKeyboardHide
 import tachiyomi.presentation.core.util.clickableNoIndication
 import tachiyomi.presentation.core.util.showSoftKeyboard
+import top.yukonga.miuix.kmp.basic.Text
 import kotlin.math.absoluteValue
 
 @Composable
@@ -173,12 +173,12 @@ private fun <T> WheelPicker(
                     keyboardType = manualInputType!!,
                     imeAction = ImeAction.Done,
                 ),
-                textStyle = MaterialTheme.typography.titleMedium +
+                textStyle = MihonTheme.typography.titleMedium +
                     TextStyle(
-                        color = MaterialTheme.colorScheme.onSurface,
+                        color = MihonTheme.colorScheme.onSurface,
                         textAlign = TextAlign.Center,
                     ),
-                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                cursorBrush = SolidColor(MihonTheme.colorScheme.primary),
             )
         } else {
             LazyColumn(
@@ -252,12 +252,12 @@ private fun calculateSnappedItemIndex(lazyListState: LazyListState): Int? {
 object WheelPickerDefaults {
     @Composable
     fun Background(size: DpSize) {
-        androidx.compose.material3.Surface(
+        top.yukonga.miuix.kmp.basic.Surface(
             modifier = Modifier
                 .size(size.width, size.height / ROW_COUNT),
-            shape = RoundedCornerShape(MaterialTheme.padding.medium),
-            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary),
+            shape = RoundedCornerShape(MihonTheme.padding.medium),
+            color = MihonTheme.colorScheme.primary.copy(alpha = 0.2f),
+            border = BorderStroke(1.dp, MihonTheme.colorScheme.primary),
             content = {},
         )
     }
@@ -266,7 +266,7 @@ object WheelPickerDefaults {
     fun Item(text: String) {
         Text(
             text = text,
-            style = MaterialTheme.typography.titleMedium,
+            style = MihonTheme.typography.titleMedium,
             maxLines = 1,
         )
     }

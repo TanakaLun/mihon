@@ -9,10 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -31,11 +27,17 @@ import tachiyomi.core.common.preference.getAndSet
 import tachiyomi.domain.updates.service.UpdatesPreferences
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.SettingsItemsPaddings
+import tachiyomi.presentation.core.components.SheetCard
 import tachiyomi.presentation.core.components.TriStateItem
 import tachiyomi.presentation.core.components.material.padding
+import tachiyomi.presentation.core.components.miuix.Switch
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.LoadingScreen
+import tachiyomi.presentation.core.theme.MihonTheme
 import tachiyomi.presentation.core.util.collectAsState
+import top.yukonga.miuix.kmp.basic.HorizontalDivider
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.preference.SwitchPreference
 
 @Composable
 fun UpdatesFilterDialog(
@@ -66,57 +68,42 @@ fun UpdatesFilterDialog(
 private fun ColumnScope.FilterSheet(
     viewModel: UpdatesSettingsViewModel,
 ) {
-    val filterDownloaded by viewModel.updatesPreferences.filterDownloaded.collectAsState()
-    TriStateItem(
-        label = stringResource(MR.strings.label_downloaded),
-        state = filterDownloaded,
-        onClick = { viewModel.toggleFilter(UpdatesPreferences::filterDownloaded) },
-    )
-
-    val filterUnread by viewModel.updatesPreferences.filterUnread.collectAsState()
-    TriStateItem(
-        label = stringResource(MR.strings.action_filter_unread),
-        state = filterUnread,
-        onClick = { viewModel.toggleFilter(UpdatesPreferences::filterUnread) },
-    )
-
-    val filterStarted by viewModel.updatesPreferences.filterStarted.collectAsState()
-    TriStateItem(
-        label = stringResource(MR.strings.label_started),
-        state = filterStarted,
-        onClick = { viewModel.toggleFilter(UpdatesPreferences::filterStarted) },
-    )
-
-    val filterBookmarked by viewModel.updatesPreferences.filterBookmarked.collectAsState()
-    TriStateItem(
-        label = stringResource(MR.strings.action_filter_bookmarked),
-        state = filterBookmarked,
-        onClick = { viewModel.toggleFilter(UpdatesPreferences::filterBookmarked) },
-    )
-
-    HorizontalDivider(modifier = Modifier.padding(MaterialTheme.padding.small))
-
-    val filterExcludedScanlators by viewModel.updatesPreferences.filterExcludedScanlators.collectAsState()
-
-    fun toggleScanlatorFilter() = viewModel.updatesPreferences.filterExcludedScanlators.getAndSet { !it }
-
-    Row(
-        modifier = Modifier
-            .clickable { toggleScanlatorFilter() }
-            .fillMaxWidth()
-            .padding(horizontal = SettingsItemsPaddings.Horizontal),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-        Text(
-            text = stringResource(MR.strings.action_filter_excluded_scanlators),
-            color = MaterialTheme.colorScheme.onSurface,
-            style = MaterialTheme.typography.bodyMedium,
+    SheetCard {
+        val filterDownloaded by viewModel.updatesPreferences.filterDownloaded.collectAsState()
+        TriStateItem(
+            label = stringResource(MR.strings.label_downloaded),
+            state = filterDownloaded,
+            onClick = { viewModel.toggleFilter(UpdatesPreferences::filterDownloaded) },
         )
 
-        Switch(
+        val filterUnread by viewModel.updatesPreferences.filterUnread.collectAsState()
+        TriStateItem(
+            label = stringResource(MR.strings.action_filter_unread),
+            state = filterUnread,
+            onClick = { viewModel.toggleFilter(UpdatesPreferences::filterUnread) },
+        )
+
+        val filterStarted by viewModel.updatesPreferences.filterStarted.collectAsState()
+        TriStateItem(
+            label = stringResource(MR.strings.label_started),
+            state = filterStarted,
+            onClick = { viewModel.toggleFilter(UpdatesPreferences::filterStarted) },
+        )
+
+        val filterBookmarked by viewModel.updatesPreferences.filterBookmarked.collectAsState()
+        TriStateItem(
+            label = stringResource(MR.strings.action_filter_bookmarked),
+            state = filterBookmarked,
+            onClick = { viewModel.toggleFilter(UpdatesPreferences::filterBookmarked) },
+        )
+    }
+
+    SheetCard {
+        val filterExcludedScanlators by viewModel.updatesPreferences.filterExcludedScanlators.collectAsState()
+        SwitchPreference(
+            title = stringResource(MR.strings.action_filter_excluded_scanlators),
             checked = filterExcludedScanlators,
-            onCheckedChange = { toggleScanlatorFilter() },
+            onCheckedChange = { viewModel.updatesPreferences.filterExcludedScanlators.set(it) },
         )
     }
 }
@@ -134,8 +121,6 @@ private fun ColumnScope.CategoryFilterSheet(
                 vertical = SettingsItemsPaddings.Vertical,
             ),
     )
-
-    HorizontalDivider(modifier = Modifier.padding(MaterialTheme.padding.extraSmall))
 
     val allCategories by viewModel.getCategories.subscribe().collectAsState(initial = emptyList())
 
@@ -158,7 +143,7 @@ private fun ColumnScope.CategoryFilterSheet(
         }.toMutableStateList()
     }
 
-    Column {
+    SheetCard {
         allCategories.fastForEachIndexed { idx, category ->
             val state = selected[idx]
             TriStateItem(

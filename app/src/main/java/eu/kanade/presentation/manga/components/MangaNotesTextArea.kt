@@ -12,10 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -36,8 +32,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import com.mohamedrejeb.richeditor.model.rememberRichTextState
-import com.mohamedrejeb.richeditor.ui.material3.RichTextEditor
-import com.mohamedrejeb.richeditor.ui.material3.RichTextEditorDefaults.richTextEditorColors
+import com.mohamedrejeb.richeditor.ui.BasicRichTextEditor
 import eu.kanade.tachiyomi.ui.manga.notes.MangaNotesViewModel
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -53,6 +48,10 @@ import mihon.icons.materialsymbols.rounded.FormatUnderlined
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.MihonTheme
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.basic.VerticalDivider
 import kotlin.time.Duration.Companion.seconds
 
 @Composable
@@ -63,7 +62,7 @@ fun MangaNotesTextArea(
 ) {
     val scope = rememberCoroutineScope()
     val richTextState = rememberRichTextState()
-    val primaryColor = MaterialTheme.colorScheme.primary
+    val primaryColor = MihonTheme.colorScheme.primary
 
     DisposableEffect(scope, richTextState) {
         snapshotFlow { richTextState.annotatedString }
@@ -93,22 +92,22 @@ fun MangaNotesTextArea(
 
     Column(
         modifier = modifier
-            .padding(horizontal = MaterialTheme.padding.small)
+            .padding(horizontal = MihonTheme.padding.small)
             .fillMaxSize(),
     ) {
-        RichTextEditor(
+        BasicRichTextEditor(
             state = richTextState,
-            textStyle = MaterialTheme.typography.bodyLarge,
-            placeholder = {
-                Text(text = stringResource(MR.strings.notes_placeholder))
+            textStyle = MihonTheme.typography.bodyLarge,
+            decorationBox = { innerTextField ->
+                Box {
+                    if (richTextState.annotatedString.isEmpty()) {
+                        Text(text = stringResource(MR.strings.notes_placeholder))
+                    }
+                    innerTextField()
+                }
             },
-            colors = richTextEditorColors(
-                containerColor = Color.Transparent,
-                focusedIndicatorColor = Color.Transparent,
-                unfocusedIndicatorColor = Color.Transparent,
-            ),
             contentPadding = PaddingValues(
-                horizontal = MaterialTheme.padding.medium,
+                horizontal = MihonTheme.padding.medium,
             ),
             modifier = Modifier
                 .weight(1f)
@@ -119,7 +118,7 @@ fun MangaNotesTextArea(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
             modifier = Modifier
-                .padding(vertical = MaterialTheme.padding.small)
+                .padding(vertical = MihonTheme.padding.small)
                 .fillMaxWidth(),
         ) {
             LazyRow(
@@ -154,8 +153,8 @@ fun MangaNotesTextArea(
                 item {
                     VerticalDivider(
                         modifier = Modifier
-                            .padding(horizontal = MaterialTheme.padding.extraSmall)
-                            .height(MaterialTheme.padding.large),
+                            .padding(horizontal = MihonTheme.padding.extraSmall)
+                            .height(MihonTheme.padding.large),
                     )
                 }
                 item {
@@ -179,7 +178,7 @@ fun MangaNotesTextArea(
             ) {
                 Text(
                     text = textLength.toString(),
-                    modifier = Modifier.padding(MaterialTheme.padding.extraSmall),
+                    modifier = Modifier.padding(MihonTheme.padding.extraSmall),
                 )
             }
         }
@@ -195,7 +194,7 @@ fun MangaNotesTextAreaButton(
 ) {
     Box(
         modifier = modifier
-            .clip(MaterialTheme.shapes.small)
+            .clip(MihonTheme.shapes.small)
             .clickable(
                 onClick = onClick,
                 enabled = true,
@@ -206,10 +205,10 @@ fun MangaNotesTextAreaButton(
         Icon(
             imageVector = icon,
             contentDescription = icon.name,
-            tint = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.primary,
+            tint = if (isSelected) MihonTheme.colorScheme.onPrimary else MihonTheme.colorScheme.primary,
             modifier = Modifier
-                .background(color = if (isSelected) MaterialTheme.colorScheme.onBackground else Color.Transparent)
-                .padding(MaterialTheme.padding.extraSmall),
+                .background(color = if (isSelected) MihonTheme.colorScheme.onBackground else Color.Transparent)
+                .padding(MihonTheme.padding.extraSmall),
         )
     }
 }

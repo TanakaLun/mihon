@@ -1,7 +1,5 @@
 package mihon.core.navigation
 
-import androidx.navigation3.runtime.EntryProviderScope
-import androidx.navigation3.runtime.NavKey
 import eu.kanade.presentation.more.settings.screen.SettingsAdvancedScreen
 import eu.kanade.presentation.more.settings.screen.SettingsAppearanceScreen
 import eu.kanade.presentation.more.settings.screen.SettingsBrowseScreen
@@ -16,7 +14,6 @@ import eu.kanade.presentation.more.settings.screen.SettingsTrackingScreen
 import eu.kanade.presentation.more.settings.screen.about.AboutScreen
 import eu.kanade.presentation.more.settings.screen.about.OpenSourceLicensesScreen
 import eu.kanade.presentation.more.settings.screen.advanced.ClearDatabaseScreen
-import eu.kanade.presentation.more.settings.screen.appearance.AppLanguageScreen
 import eu.kanade.presentation.more.settings.screen.browse.ExtensionStoresScreen
 import eu.kanade.presentation.more.settings.screen.data.CreateBackupScreen
 import eu.kanade.presentation.more.settings.screen.data.RestoreBackupScreen
@@ -47,8 +44,9 @@ import mihon.feature.migration.config.MigrationConfigScreen
 import mihon.feature.migration.list.MigrationListScreen
 import mihon.feature.support.SupportUsScreen
 import mihon.feature.upcoming.UpcomingScreen
+import top.yukonga.miuix.kmp.nav.core.NavEntryBuilder
 
-fun EntryProviderScope<NavKey>.appEntries() {
+fun NavEntryBuilder.appEntries() {
     entry<HomeRoute> {
         HomeScreen()
     }
@@ -69,15 +67,6 @@ fun EntryProviderScope<NavKey>.appEntries() {
         LocalAssistContentManager.current.Provide(route) {
             MangaScreen(route.mangaId, route.fromSource)
         }
-    }
-    entry<TrackInfoDialogRoute>(metadata = OverlaySheetScene.overlaySheet()) { route ->
-        val navigator = LocalNavigator.current
-        TrackInfoDialog(
-            mangaId = route.mangaId,
-            mangaTitle = route.mangaTitle,
-            sourceId = route.sourceId,
-            onDismissRequest = { navigator.pop() },
-        )
     }
 
     entry<GlobalSearchRoute> { route ->
@@ -127,7 +116,7 @@ fun EntryProviderScope<NavKey>.appEntries() {
     entry<DownloadQueueRoute> {
         DownloadQueueScreen()
     }
-    entry<NewUpdateRoute>(metadata = TwoPaneSettingsScene.fullScreen()) { route ->
+    entry<NewUpdateRoute> { route ->
         NewUpdateScreen(
             versionName = route.versionName,
             changelogInfo = route.changelogInfo,
@@ -138,21 +127,18 @@ fun EntryProviderScope<NavKey>.appEntries() {
     entry<OnboardingRoute> {
         OnboardingScreen()
     }
-    entry<SettingsMainScreen>(metadata = TwoPaneSettingsScene.listPane()) {
+    entry<SettingsMainScreen> {
         SettingsMainScreen.Content()
     }
     entry<StatsRoute> {
         StatsScreen()
     }
-    entry<SupportUsRoute>(metadata = TwoPaneSettingsScene.fullScreen()) {
+    entry<SupportUsRoute> {
         SupportUsScreen()
     }
 
     entry<AboutRoute> {
         AboutScreen()
-    }
-    entry<AppLanguageRoute> {
-        AppLanguageScreen()
     }
     entry<BackupSchemaRoute> {
         BackupSchemaScreen()

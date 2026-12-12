@@ -11,6 +11,10 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 - `Other` - for technical stuff.
 
 ## [Unreleased]
+
+### Fixed
+- Fix spacing inside bottom sheet settings cards and use a dropdown to switch settings pages.
+- Group bottom sheet settings in rounded cards and match their spacing and colors to the Miuix style.
 ### Added
 - Add experimental high quality reader renderer (Settings → Advanced → Use high quality renderer) with better image scaling, page transition animations, dual page view and display cutout handling ([@wwww-wwww](https://github.com/wwww-wwww)) ([#3388](https://github.com/mihonapp/mihon/pull/3388))
   - Match background and transition page colors to the old reader ([@AntsyLich](https://github.com/AntsyLich)) ([#3765](https://github.com/mihonapp/mihon/pull/3765))
@@ -41,6 +45,14 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 - Show a thumbnail next to each chapter when the source provides one, which can be turned on per entry in the chapter settings' Display tab ([@AntsyLich](https://github.com/AntsyLich), [@Secozzi](https://github.com/Secozzi)) ([#4260](https://github.com/mihonapp/mihon/pull/4260))
 
 ### Changed
+- Use rounded search fields with clear and cancel controls, and simplify settings search result rows.
+- Redesign About with an animated app logo and name, translucent link cards and a simpler version display, and translate pull-to-refresh messages.
+- Show the last automatic backup time below the backup notice and align export selection rows with other dialogs.
+- Make settings cards the same width and show notices in separate cards with clearer text.
+- Use consistent settings rows for tracking platforms, with arrows for account actions.
+- Rebuild dialogs with Miuix layouts, buttons, input fields and selection controls.
+- Fix spacing and checkbox alignment in library, category and reader dialogs.
+- Let smart update and category selection rows fill the dialog width.
 - Use a new decoder for images Android can't decode itself, like AVIF, JPEG XL and HEIF, and support JPEG 2000 images ([@wwww-wwww](https://github.com/wwww-wwww)) ([#3786](https://github.com/mihonapp/mihon/pull/3786))
 - Keep online chapters cached for a day instead of up to a size limit ([@AntsyLich](https://github.com/AntsyLich))
 - Apply the reader's grayscale and inverted colors to pages only, not to transition, loading and error pages ([@AntsyLich](https://github.com/AntsyLich))
@@ -60,6 +72,11 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 - Remove the "Refresh library covers" advanced setting, since a library update with "Automatically refresh metadata" turned on does the same ([@AntsyLich](https://github.com/AntsyLich))
 
 ### Fixed
+- Restore scrolling titles in the library, history, downloads, and other browsing screens.
+- Match settings icon colors and show extra tracking platform information below the main notice.
+
+- Fix the Browse toolbar layout and title scrolling, and add space around its tabs.
+- Fix rounded corners in settings groups when options appear or disappear.
 - Fix extension settings showing duplicate entries after the app is restored from the background ([@AntsyLich](https://github.com/AntsyLich))
 - Fix online pages sometimes never loading after jumping away and back while they downloaded ([@wwww-wwww](https://github.com/wwww-wwww), [@AntsyLich](https://github.com/AntsyLich))
 - Fix online chapters downloading from their first page instead of the page they open on ([@wwww-wwww](https://github.com/wwww-wwww), [@AntsyLich](https://github.com/AntsyLich))

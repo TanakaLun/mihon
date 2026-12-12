@@ -1,14 +1,14 @@
 package eu.kanade.presentation.library.components
 
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.PagerState
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.PrimaryScrollableTabRow
-import androidx.compose.material3.Tab
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import eu.kanade.presentation.category.visualName
 import tachiyomi.domain.category.model.Category
-import tachiyomi.presentation.core.components.material.TabText
+import tachiyomi.presentation.core.components.miuix.MiuixTabItem
+import tachiyomi.presentation.core.components.miuix.MiuixTabRow
 
 @Composable
 internal fun LibraryTabs(
@@ -18,22 +18,16 @@ internal fun LibraryTabs(
     onTabItemClick: (Int) -> Unit,
 ) {
     val currentPageIndex = pagerState.currentPage.coerceAtMost(categories.lastIndex)
-    PrimaryScrollableTabRow(
-        selectedTabIndex = currentPageIndex,
-        edgePadding = 0.dp,
-    ) {
-        categories.forEachIndexed { index, category ->
-            Tab(
-                selected = currentPageIndex == index,
-                onClick = { onTabItemClick(index) },
-                text = {
-                    TabText(
-                        text = category.visualName,
-                        badgeCount = getItemCountForCategory(category),
-                    )
-                },
-                unselectedContentColor = MaterialTheme.colorScheme.onSurface,
+    MiuixTabRow(
+        modifier = Modifier.padding(horizontal = 12.dp),
+        items = categories.map { category ->
+            MiuixTabItem(
+                title = category.visualName,
+                badgeCount = getItemCountForCategory(category),
             )
-        }
-    }
+        },
+        selectedTabIndex = currentPageIndex,
+        onTabSelected = onTabItemClick,
+        scrollable = true,
+    )
 }

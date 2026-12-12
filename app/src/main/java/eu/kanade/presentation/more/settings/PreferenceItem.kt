@@ -6,7 +6,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -34,6 +33,7 @@ import kotlinx.coroutines.launch
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.BaseSliderItem
+import tachiyomi.presentation.core.theme.MihonTheme
 import tachiyomi.presentation.core.util.collectAsState
 
 val LocalPreferenceHighlighted = compositionLocalOf(structuralEqualityPolicy()) { false }
@@ -43,11 +43,13 @@ val LocalPreferenceMinHeight = compositionLocalOf(structuralEqualityPolicy()) { 
 fun StatusWrapper(
     item: Preference.PreferenceItem<*, *>,
     highlightKey: String?,
+    modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
     val enabled = item.visible
     val highlighted = item.title == highlightKey
     AnimatedVisibility(
+        modifier = modifier,
         visible = enabled,
         enter = expandVertically() + fadeIn(),
         exit = shrinkVertically() + fadeOut(),
@@ -64,11 +66,13 @@ fun StatusWrapper(
 internal fun PreferenceItem(
     item: Preference.PreferenceItem<*, *>,
     highlightKey: String?,
+    modifier: Modifier = Modifier,
 ) {
     val scope = rememberCoroutineScope()
     StatusWrapper(
         item = item,
         highlightKey = highlightKey,
+        modifier = modifier,
     ) {
         when (item) {
             is Preference.PreferenceItem.SwitchPreference -> {
@@ -103,7 +107,7 @@ internal fun PreferenceItem(
                             }
                         }
                     },
-                    titleStyle = MaterialTheme.typography.titleLarge.copy(fontSize = TitleFontSize),
+                    titleStyle = MihonTheme.typography.titleLarge.copy(fontSize = TitleFontSize),
                     modifier = Modifier.padding(
                         horizontal = PrefsHorizontalPadding,
                         vertical = PrefsVerticalPadding,
@@ -204,7 +208,7 @@ internal fun PreferenceItem(
                 )
             }
             is Preference.PreferenceItem.InfoPreference -> {
-                InfoWidget(text = item.title)
+                InfoWidget(text = item.title, summary = item.subtitle)
             }
             is Preference.PreferenceItem.CustomPreference -> {
                 item.content()

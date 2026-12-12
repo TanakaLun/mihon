@@ -8,12 +8,6 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.sizeIn
-import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ProvideTextStyle
-import androidx.compose.material3.Text
-import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -48,7 +42,13 @@ import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.DISABLED_ALPHA
 import tachiyomi.presentation.core.components.material.SECONDARY_ALPHA
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.MihonTheme
+import tachiyomi.presentation.core.theme.ProvideTextStyle
 import tachiyomi.presentation.core.util.selectedBackground
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.theme.LocalContentColor
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
 fun MangaChapterListItem(
@@ -77,7 +77,7 @@ fun MangaChapterListItem(
         read = read,
         bookmark = bookmark,
         downloadState = downloadStateProvider(),
-        background = MaterialTheme.colorScheme.primaryContainer,
+        background = MihonTheme.colorScheme.primaryContainer,
         onSwipe = { onChapterSwipe(chapterSwipeStartAction) },
     )
     val end = getSwipeAction(
@@ -85,7 +85,7 @@ fun MangaChapterListItem(
         read = read,
         bookmark = bookmark,
         downloadState = downloadStateProvider(),
-        background = MaterialTheme.colorScheme.primaryContainer,
+        background = MihonTheme.colorScheme.primaryContainer,
         onSwipe = { onChapterSwipe(chapterSwipeEndAction) },
     )
 
@@ -94,7 +94,7 @@ fun MangaChapterListItem(
         startActions = listOfNotNull(start),
         endActions = listOfNotNull(end),
         swipeThreshold = swipeActionThreshold,
-        backgroundUntilSwipeThreshold = MaterialTheme.colorScheme.surfaceContainerLowest,
+        backgroundUntilSwipeThreshold = MihonTheme.colorScheme.surfaceContainerLowest,
     ) {
         Row(
             modifier = modifier
@@ -121,7 +121,7 @@ fun MangaChapterListItem(
                         .padding(end = 12.dp)
                         .height(60.dp)
                         .aspectRatio(thumbnailRatio)
-                        .clip(MaterialTheme.shapes.extraSmall),
+                        .clip(MihonTheme.shapes.extraSmall),
                 )
             }
 
@@ -143,7 +143,7 @@ fun MangaChapterListItem(
                             modifier = Modifier
                                 .height(8.dp)
                                 .padding(end = 4.dp),
-                            tint = MaterialTheme.colorScheme.primary,
+                            tint = MihonTheme.colorScheme.primary,
                         )
                     }
                     if (bookmark) {
@@ -152,12 +152,12 @@ fun MangaChapterListItem(
                             contentDescription = stringResource(MR.strings.action_filter_bookmarked),
                             modifier = Modifier
                                 .sizeIn(maxHeight = with(LocalDensity.current) { textHeight.toDp() - 2.dp }),
-                            tint = MaterialTheme.colorScheme.primary,
+                            tint = MihonTheme.colorScheme.primary,
                         )
                     }
                     Text(
                         text = title,
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = MihonTheme.typography.bodyMedium,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         onTextLayout = { textHeight = it.size.height },
@@ -166,7 +166,7 @@ fun MangaChapterListItem(
                 }
 
                 Row {
-                    val subtitleStyle = MaterialTheme.typography.bodySmall
+                    val subtitleStyle = MihonTheme.typography.bodySmall
                         .merge(
                             color = LocalContentColor.current
                                 .copy(alpha = if (read) DISABLED_ALPHA else SECONDARY_ALPHA),
@@ -256,7 +256,7 @@ private fun swipeAction(
             Icon(
                 modifier = Modifier.padding(16.dp),
                 imageVector = icon,
-                tint = contentColorFor(background),
+                tint = MiuixTheme.colorScheme.onSurface,
                 contentDescription = null,
             )
         },

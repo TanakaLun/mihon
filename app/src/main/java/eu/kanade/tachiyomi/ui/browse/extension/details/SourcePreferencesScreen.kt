@@ -8,12 +8,8 @@ import android.view.WindowManager
 import android.widget.EditText
 import android.widget.LinearLayout
 import androidx.appcompat.widget.AppCompatButton
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -49,8 +45,6 @@ import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.more.settings.widget.CheckboxPreferenceWidget
 import eu.kanade.presentation.more.settings.widget.ListPreferenceDialog
 import eu.kanade.presentation.more.settings.widget.MultiSelectListPreferenceDialog
-import eu.kanade.presentation.more.settings.widget.PreferenceDialogMessage
-import eu.kanade.presentation.more.settings.widget.PreferenceGroupHeader
 import eu.kanade.presentation.more.settings.widget.SwitchPreferenceWidget
 import eu.kanade.presentation.more.settings.widget.TextPreferenceWidget
 import eu.kanade.tachiyomi.data.preference.SharedPreferencesDataStore
@@ -64,10 +58,13 @@ import kotlinx.coroutines.withContext
 import mihon.app.di.appGraph
 import mihon.core.navigation.LocalNavigator
 import tachiyomi.i18n.MR
-import tachiyomi.presentation.core.components.ScrollbarLazyColumn
+import tachiyomi.presentation.core.components.FastScrollLazyColumn
 import tachiyomi.presentation.core.components.material.Scaffold
+import tachiyomi.presentation.core.components.miuix.AlertDialog
+import tachiyomi.presentation.core.components.miuix.DialogAction
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.LoadingScreen
+import top.yukonga.miuix.kmp.basic.SmallTitle
 
 @Composable
 fun SourcePreferencesScreen(sourceId: Long) {
@@ -107,7 +104,7 @@ fun SourcePreferencesScreen(sourceId: Long) {
         },
     ) { contentPadding ->
         val items = remember(preferenceScreen.version) { preferenceScreen.items() }
-        ScrollbarLazyColumn(contentPadding = contentPadding) {
+        FastScrollLazyColumn(contentPadding = contentPadding) {
             items(items) { PreferenceRow(it) }
         }
     }
@@ -219,7 +216,7 @@ private fun PreferenceRow(item: PreferenceItem) {
     val preference = item.preference
     val onClick = if (preference.isSelectable) preference::performClick else null
     when {
-        preference is PreferenceGroup -> PreferenceGroupHeader(title = item.title.orEmpty())
+        preference is PreferenceGroup -> SmallTitle(text = item.title.orEmpty())
         preference is CheckBoxPreference -> CheckboxPreferenceWidget(
             title = item.title.orEmpty(),
             subtitle = item.summary,
@@ -299,48 +296,51 @@ private fun EditTextPreferenceDialog(
     var confirmEnabled by remember { mutableStateOf(true) }
     AlertDialog(
         onDismissRequest = onDismissRequest,
-        title = title?.let { { Text(text = it) } },
-        text = {
+        title = title,
+        summary = message,
+        content = {
             // Like the library's dialog, which shows the keyboard as it opens
             val window = (LocalView.current.parent as? DialogWindowProvider)?.window
             SideEffect { window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE) }
-            Column {
-                if (message != null) PreferenceDialogMessage(message)
-                AndroidView(
-                    factory = { viewContext ->
-                        LinearLayout(viewContext).apply {
-                            val confirmButton = object : AppCompatButton(viewContext) {
-                                init {
-                                    id = android.R.id.button1
-                                    visibility = GONE
-                                }
+            AndroidView(
+                factory = { viewContext ->
+                    LinearLayout(viewContext).apply {
+                        val confirmButton = object : AppCompatButton(viewContext) {
+                            init {
+                                id = android.R.id.button1
+                                visibility = GONE
+                            }
 
-                                override fun setEnabled(enabled: Boolean) {
-                                    super.setEnabled(enabled)
-                                    confirmEnabled = enabled
-                                }
+                            override fun setEnabled(enabled: Boolean) {
+                                super.setEnabled(enabled)
+                                confirmEnabled = enabled
                             }
-                            addView(confirmButton)
-                            val field = EditText(viewContext).apply {
-                                // In the order the library's own dialog binds it
-                                setText(draft ?: preference.text)
-                                setSelection(text.length)
-                                setIncognito(context.appGraph.basePreferences, scope)
-                                preference.getOnBindEditTextListener()?.onBindEditText(this)
-                                doAfterTextChanged { draft = it?.toString() }
-                                // Focus only takes once attached to the dialog's window
-                                post { requestFocus() }
-                            }
-                            addView(field, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-                            editText = field
                         }
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
+                        addView(confirmButton)
+                        val field = EditText(viewContext).apply {
+                            // In the order the library's own dialog binds it
+                            setText(draft ?: preference.text)
+                            setSelection(text.length)
+                            setIncognito(context.appGraph.basePreferences, scope)
+                            preference.getOnBindEditTextListener()?.onBindEditText(this)
+                            doAfterTextChanged { draft = it?.toString() }
+                            // Focus only takes once attached to the dialog's window
+                            post { requestFocus() }
+                        }
+                        addView(field, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+                        editText = field
+                    }
+                },
+                modifier = Modifier.fillMaxWidth(),
+            )
         },
-        confirmButton = {
-            TextButton(
+        actions = listOf(
+            DialogAction(
+                text = stringResource(MR.strings.action_cancel),
+                onClick = onDismissRequest,
+            ),
+            DialogAction(
+                text = stringResource(MR.strings.action_ok),
                 enabled = confirmEnabled,
                 onClick = {
                     val value = editText?.text?.toString()
@@ -349,14 +349,8 @@ private fun EditTextPreferenceDialog(
                     }
                     onDismissRequest()
                 },
-            ) {
-                Text(text = stringResource(MR.strings.action_ok))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismissRequest) {
-                Text(text = stringResource(MR.strings.action_cancel))
-            }
-        },
+                primary = true,
+            ),
+        ),
     )
 }

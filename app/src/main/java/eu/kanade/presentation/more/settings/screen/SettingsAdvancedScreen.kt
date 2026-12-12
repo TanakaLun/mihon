@@ -5,9 +5,6 @@ import android.content.Intent
 import android.provider.Settings
 import android.webkit.WebStorage
 import android.webkit.WebView
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
@@ -54,6 +51,8 @@ import okhttp3.Headers
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.i18n.MR
+import tachiyomi.presentation.core.components.miuix.AlertDialog
+import tachiyomi.presentation.core.components.miuix.DialogAction
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
 import java.io.File
@@ -361,23 +360,22 @@ data object SettingsAdvancedScreen : SearchableSettings {
             val dismiss = { shizukuMissing = false }
             AlertDialog(
                 onDismissRequest = dismiss,
-                title = { Text(text = stringResource(MR.strings.ext_installer_shizuku)) },
-                text = { Text(text = stringResource(MR.strings.ext_installer_shizuku_unavailable_dialog)) },
-                dismissButton = {
-                    TextButton(onClick = dismiss) {
-                        Text(text = stringResource(MR.strings.action_cancel))
-                    }
-                },
-                confirmButton = {
-                    TextButton(
+                title = stringResource(MR.strings.ext_installer_shizuku),
+                summary = stringResource(MR.strings.ext_installer_shizuku_unavailable_dialog),
+                actions = listOf(
+                    DialogAction(
+                        text = stringResource(MR.strings.action_cancel),
+                        onClick = dismiss,
+                    ),
+                    DialogAction(
+                        text = stringResource(MR.strings.action_ok),
                         onClick = {
                             dismiss()
                             uriHandler.openUri("https://shizuku.rikka.app/download")
                         },
-                    ) {
-                        Text(text = stringResource(MR.strings.action_ok))
-                    }
-                },
+                        primary = true,
+                    ),
+                ),
             )
         }
         return Preference.PreferenceGroup(

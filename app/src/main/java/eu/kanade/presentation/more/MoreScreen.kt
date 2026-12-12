@@ -1,7 +1,6 @@
 package eu.kanade.presentation.more
 
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
@@ -21,10 +20,13 @@ import mihon.icons.materialsymbols.rounded.Storage
 import mihon.icons.materialsymbols.roundedfilled.VolunteerActivism
 import tachiyomi.core.common.Constants
 import tachiyomi.i18n.MR
-import tachiyomi.presentation.core.components.ScrollbarLazyColumn
+import tachiyomi.presentation.core.components.CardItem
+import tachiyomi.presentation.core.components.FastScrollLazyColumn
+import tachiyomi.presentation.core.components.groupedCardItems
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
+import top.yukonga.miuix.kmp.basic.SmallTitle
 
 @Composable
 fun MoreScreen(
@@ -44,114 +46,130 @@ fun MoreScreen(
     val uriHandler = LocalUriHandler.current
 
     Scaffold { contentPadding ->
-        ScrollbarLazyColumn(contentPadding = contentPadding) {
+        FastScrollLazyColumn(contentPadding = contentPadding) {
             item {
-                LogoHeader(
-                    iconPadding = PaddingValues(vertical = 32.dp),
-                )
+                LogoHeader(iconPadding = PaddingValues(vertical = 24.dp))
             }
-            item {
-                SwitchPreferenceWidget(
-                    title = stringResource(MR.strings.label_downloaded_only),
-                    subtitle = stringResource(MR.strings.downloaded_only_summary),
-                    icon = MaterialSymbols.Rounded.CloudOff,
-                    checked = downloadedOnly,
-                    onCheckedChanged = onDownloadedOnlyChange,
-                )
-            }
-            item {
-                SwitchPreferenceWidget(
-                    title = stringResource(MR.strings.pref_incognito_mode),
-                    subtitle = stringResource(MR.strings.pref_incognito_mode_summary),
-                    icon = MaterialSymbols.Rounded.Eyeglasses2,
-                    checked = incognitoMode,
-                    onCheckedChanged = onIncognitoModeChange,
-                )
-            }
-
-            item { HorizontalDivider() }
-
-            item {
-                val downloadQueueState = downloadQueueStateProvider()
-                TextPreferenceWidget(
-                    title = stringResource(MR.strings.label_download_queue),
-                    subtitle = when (downloadQueueState) {
-                        DownloadQueueState.Stopped -> null
-                        is DownloadQueueState.Paused -> {
-                            val pending = downloadQueueState.pending
-                            if (pending == 0) {
-                                stringResource(MR.strings.paused)
-                            } else {
-                                "${stringResource(MR.strings.paused)} • ${
-                                    pluralStringResource(
-                                        MR.plurals.download_queue_summary,
-                                        count = pending,
-                                        pending,
-                                    )
-                                }"
-                            }
-                        }
-                        is DownloadQueueState.Downloading -> {
-                            val pending = downloadQueueState.pending
-                            pluralStringResource(MR.plurals.download_queue_summary, count = pending, pending)
-                        }
+            item { SmallTitle(text = stringResource(MR.strings.pref_category_general)) }
+            groupedCardItems(
+                keyPrefix = "more-general",
+                outerTopPadding = 0.dp,
+                outerBottomPadding = 12.dp,
+                items = listOf(
+                    CardItem("downloaded_only") {
+                        SwitchPreferenceWidget(
+                            title = stringResource(MR.strings.label_downloaded_only),
+                            subtitle = stringResource(MR.strings.downloaded_only_summary),
+                            icon = MaterialSymbols.Rounded.CloudOff,
+                            checked = downloadedOnly,
+                            onCheckedChanged = onDownloadedOnlyChange,
+                        )
                     },
-                    icon = MaterialSymbols.Rounded.Download,
-                    onPreferenceClick = onClickDownloadQueue,
-                )
-            }
-            item {
-                TextPreferenceWidget(
-                    title = stringResource(MR.strings.categories),
-                    icon = MaterialSymbols.AutoMirroredRounded.Label,
-                    onPreferenceClick = onClickCategories,
-                )
-            }
-            item {
-                TextPreferenceWidget(
-                    title = stringResource(MR.strings.label_stats),
-                    icon = MaterialSymbols.Rounded.QueryStats,
-                    onPreferenceClick = onClickStats,
-                )
-            }
-            item {
-                TextPreferenceWidget(
-                    title = stringResource(MR.strings.label_data_storage),
-                    icon = MaterialSymbols.Rounded.Storage,
-                    onPreferenceClick = onClickDataAndStorage,
-                )
-            }
-
-            item { HorizontalDivider() }
-
-            item {
-                TextPreferenceWidget(
-                    title = stringResource(MR.strings.label_settings),
-                    icon = MaterialSymbols.Rounded.Settings,
-                    onPreferenceClick = onClickSettings,
-                )
-            }
-            item {
-                TextPreferenceWidget(
-                    title = stringResource(MR.strings.label_support_us),
-                    icon = MaterialSymbols.RoundedFilled.VolunteerActivism,
-                    onPreferenceClick = onClickSupport,
-                )
-            }
-            item {
-                TextPreferenceWidget(
-                    title = stringResource(MR.strings.pref_category_about),
-                    icon = MaterialSymbols.Rounded.Info,
-                    onPreferenceClick = onClickAbout,
-                )
-            }
-            item {
-                TextPreferenceWidget(
-                    title = stringResource(MR.strings.label_help),
-                    icon = MaterialSymbols.AutoMirroredRounded.Help,
-                    onPreferenceClick = { uriHandler.openUri(Constants.URL_HELP) },
-                )
-            }
+                    CardItem("incognito") {
+                        SwitchPreferenceWidget(
+                            title = stringResource(MR.strings.pref_incognito_mode),
+                            subtitle = stringResource(MR.strings.pref_incognito_mode_summary),
+                            icon = MaterialSymbols.Rounded.Eyeglasses2,
+                            checked = incognitoMode,
+                            onCheckedChanged = onIncognitoModeChange,
+                        )
+                    },
+                ),
+            )
+            item { SmallTitle(text = stringResource(MR.strings.pref_category_downloads)) }
+            groupedCardItems(
+                keyPrefix = "more-downloads",
+                outerTopPadding = 0.dp,
+                outerBottomPadding = 12.dp,
+                items = listOf(
+                    CardItem("queue") {
+                        val downloadQueueState = downloadQueueStateProvider()
+                        TextPreferenceWidget(
+                            title = stringResource(MR.strings.label_download_queue),
+                            subtitle = when (downloadQueueState) {
+                                DownloadQueueState.Stopped -> null
+                                is DownloadQueueState.Paused -> {
+                                    val pending = downloadQueueState.pending
+                                    if (pending == 0) {
+                                        stringResource(MR.strings.paused)
+                                    } else {
+                                        "${stringResource(MR.strings.paused)} • ${
+                                            pluralStringResource(
+                                                MR.plurals.download_queue_summary,
+                                                count = pending,
+                                                pending,
+                                            )
+                                        }"
+                                    }
+                                }
+                                is DownloadQueueState.Downloading -> {
+                                    val pending = downloadQueueState.pending
+                                    pluralStringResource(MR.plurals.download_queue_summary, count = pending, pending)
+                                }
+                            },
+                            icon = MaterialSymbols.Rounded.Download,
+                            onPreferenceClick = onClickDownloadQueue,
+                        )
+                    },
+                    CardItem("categories") {
+                        TextPreferenceWidget(
+                            title = stringResource(MR.strings.categories),
+                            icon = MaterialSymbols.AutoMirroredRounded.Label,
+                            onPreferenceClick = onClickCategories,
+                        )
+                    },
+                    CardItem("stats") {
+                        TextPreferenceWidget(
+                            title = stringResource(MR.strings.label_stats),
+                            icon = MaterialSymbols.Rounded.QueryStats,
+                            onPreferenceClick = onClickStats,
+                        )
+                    },
+                    CardItem("data") {
+                        TextPreferenceWidget(
+                            title = stringResource(MR.strings.label_data_storage),
+                            icon = MaterialSymbols.Rounded.Storage,
+                            onPreferenceClick = onClickDataAndStorage,
+                        )
+                    },
+                ),
+            )
+            item { SmallTitle(text = stringResource(MR.strings.pref_category_about)) }
+            groupedCardItems(
+                keyPrefix = "more-about",
+                outerTopPadding = 0.dp,
+                outerBottomPadding = 12.dp,
+                items = listOf(
+                    CardItem("settings") {
+                        TextPreferenceWidget(
+                            title = stringResource(MR.strings.label_settings),
+                            icon = MaterialSymbols.Rounded.Settings,
+                            onPreferenceClick = onClickSettings,
+                        )
+                    },
+                    CardItem("support") {
+                        TextPreferenceWidget(
+                            title = stringResource(MR.strings.label_support_us),
+                            icon = MaterialSymbols.RoundedFilled.VolunteerActivism,
+                            onPreferenceClick = onClickSupport,
+                        )
+                    },
+                    CardItem("about") {
+                        TextPreferenceWidget(
+                            title = stringResource(MR.strings.pref_category_about),
+                            icon = MaterialSymbols.Rounded.Info,
+                            onPreferenceClick = onClickAbout,
+                        )
+                    },
+                    CardItem("help") {
+                        TextPreferenceWidget(
+                            title = stringResource(MR.strings.label_help),
+                            icon = MaterialSymbols.AutoMirroredRounded.Help,
+                            onPreferenceClick = { uriHandler.openUri(Constants.URL_HELP) },
+                        )
+                    },
+                ),
+            )
         }
     }
 }

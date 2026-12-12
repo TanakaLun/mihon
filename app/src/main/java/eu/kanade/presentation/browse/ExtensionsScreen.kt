@@ -2,7 +2,6 @@ package eu.kanade.presentation.browse
 
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,22 +9,9 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LocalTextStyle
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -33,12 +19,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.DialogProperties
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.presentation.browse.components.BaseBrowseItem
 import eu.kanade.presentation.browse.components.ExtensionIcon
@@ -71,12 +55,22 @@ import tachiyomi.presentation.core.components.FastScrollLazyColumn
 import tachiyomi.presentation.core.components.material.PullRefresh
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.components.material.topSmallPaddingValues
+import tachiyomi.presentation.core.components.miuix.AlertDialog
+import tachiyomi.presentation.core.components.miuix.Button
+import tachiyomi.presentation.core.components.miuix.CircularProgressIndicator
+import tachiyomi.presentation.core.components.miuix.DialogAction
+import tachiyomi.presentation.core.components.miuix.IconButton
+import tachiyomi.presentation.core.components.miuix.TextButton
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.EmptyScreen
 import tachiyomi.presentation.core.screens.EmptyScreenAction
 import tachiyomi.presentation.core.screens.LoadingScreen
+import tachiyomi.presentation.core.theme.LocalTextStyle
+import tachiyomi.presentation.core.theme.MihonTheme
 import tachiyomi.presentation.core.theme.header
 import tachiyomi.presentation.core.util.plus
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.Text
 
 @Composable
 fun ExtensionScreen(
@@ -186,7 +180,7 @@ private fun ExtensionContent(
                                         Text(
                                             text = stringResource(MR.strings.ext_update_all),
                                             style = LocalTextStyle.current.copy(
-                                                color = MaterialTheme.colorScheme.onPrimary,
+                                                color = MihonTheme.colorScheme.onPrimary,
                                             ),
                                         )
                                     }
@@ -337,13 +331,13 @@ private fun ExtensionItemContent(
     modifier: Modifier = Modifier,
 ) {
     Column(
-        modifier = modifier.padding(start = MaterialTheme.padding.medium),
+        modifier = modifier.padding(start = MihonTheme.padding.medium),
     ) {
         Text(
             text = extension.name,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            style = MaterialTheme.typography.bodyMedium,
+            style = MihonTheme.typography.bodyMedium,
         )
 
         if (store != null) {
@@ -351,8 +345,8 @@ private fun ExtensionItemContent(
                 text = store.name,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MihonTheme.typography.bodySmall,
+                color = MihonTheme.colorScheme.onSurfaceVariant,
             )
         }
 
@@ -403,8 +397,8 @@ private fun ExtensionItemMetadata(
 ) {
     FlowRow(
         modifier = modifier,
-        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.extraSmall),
-        verticalArrangement = Arrangement.spacedBy(MaterialTheme.padding.extraSmall / 2),
+        horizontalArrangement = Arrangement.spacedBy(MihonTheme.padding.extraSmall),
+        verticalArrangement = Arrangement.spacedBy(MihonTheme.padding.extraSmall / 2),
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
         val facts = listOfNotNull(
@@ -419,8 +413,8 @@ private fun ExtensionItemMetadata(
                 text = facts.joinToString(" \u2022 "),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MihonTheme.typography.bodySmall,
+                color = MihonTheme.colorScheme.onSurfaceVariant,
             )
         }
 
@@ -430,18 +424,18 @@ private fun ExtensionItemMetadata(
                 InstallStep.Downloading -> MR.strings.ext_downloading
                 InstallStep.Installing -> MR.strings.ext_installing
                 else -> null
-            }?.let { it to MaterialTheme.colorScheme.primary },
+            }?.let { it to MihonTheme.colorScheme.primary },
             when {
                 extension is Extension.NotLoaded ->
-                    extension.reason.labelRes?.let { it to MaterialTheme.colorScheme.error }
+                    extension.reason.labelRes?.let { it to MihonTheme.colorScheme.error }
                 extension is Extension.Loaded && extension.isObsolete ->
-                    MR.strings.ext_obsolete to MaterialTheme.colorScheme.error
+                    MR.strings.ext_obsolete to MihonTheme.colorScheme.error
                 else -> null
             },
             extension.contentWarning.label?.let { it.title to it.color },
             (extension as? Extension.Loaded)
                 ?.takeIf { !it.isShared }
-                ?.let { MR.strings.ext_installer_private to MaterialTheme.colorScheme.onSurfaceVariant },
+                ?.let { MR.strings.ext_installer_private to MihonTheme.colorScheme.onSurfaceVariant },
         )
         notable.forEach { (label, color) ->
             ExtensionPill(text = stringResource(label), color = color)
@@ -460,7 +454,7 @@ private fun ExtensionItemActions(
 ) {
     Row(
         modifier = modifier,
-        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
+        horizontalArrangement = Arrangement.spacedBy(MihonTheme.padding.small),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (!installStep.isCompleted()) {
@@ -530,7 +524,7 @@ private fun ExtensionHeader(
     action: @Composable RowScope.() -> Unit = {},
 ) {
     Row(
-        modifier = modifier.padding(horizontal = MaterialTheme.padding.medium),
+        modifier = modifier.padding(horizontal = MihonTheme.padding.medium),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
@@ -538,7 +532,7 @@ private fun ExtensionHeader(
             modifier = Modifier
                 .padding(vertical = 8.dp)
                 .weight(1f),
-            style = MaterialTheme.typography.header,
+            style = MihonTheme.typography.header,
         )
         action()
     }
@@ -577,19 +571,16 @@ private fun ExtensionNotLoadedDialog(
     onDismissRequest: () -> Unit,
 ) {
     AlertDialog(
-        title = {
-            Text(text = stringResource(MR.strings.ext_not_loaded_dialog))
-        },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small)) {
-                Text(text = stringResource(reason.descriptionRes))
-
+        title = stringResource(MR.strings.ext_not_loaded_dialog),
+        summary = stringResource(reason.descriptionRes),
+        content = {
+            Column(verticalArrangement = Arrangement.spacedBy(MihonTheme.padding.small)) {
                 if (reason is Extension.NotLoaded.Reason.Failed) {
                     Text(
                         text = reason.message,
-                        style = MaterialTheme.typography.bodySmall,
+                        style = MihonTheme.typography.bodySmall,
                         fontFamily = FontFamily.Monospace,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = MihonTheme.colorScheme.onSurfaceVariant,
                     )
 
                     val context = LocalContext.current
@@ -607,17 +598,18 @@ private fun ExtensionNotLoadedDialog(
                 }
             }
         },
-        confirmButton = {
-            TextButton(onClick = onDismissRequest) {
-                Text(text = stringResource(MR.strings.action_ok))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onClickUninstall) {
-                Text(text = stringResource(MR.strings.ext_uninstall))
-            }
-        },
         onDismissRequest = onDismissRequest,
+        actions = listOf(
+            DialogAction(
+                text = stringResource(MR.strings.ext_uninstall),
+                onClick = onClickUninstall,
+            ),
+            DialogAction(
+                text = stringResource(MR.strings.action_ok),
+                onClick = onDismissRequest,
+                primary = true,
+            ),
+        ),
     )
 }
 
@@ -628,23 +620,20 @@ private fun ExtensionTrustDialog(
     onDismissRequest: () -> Unit,
 ) {
     AlertDialog(
-        title = {
-            Text(text = stringResource(MR.strings.untrusted_extension))
-        },
-        text = {
-            Text(text = stringResource(MR.strings.untrusted_extension_message))
-        },
-        confirmButton = {
-            TextButton(onClick = onClickConfirm) {
-                Text(text = stringResource(MR.strings.ext_trust))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onClickDismiss) {
-                Text(text = stringResource(MR.strings.ext_uninstall))
-            }
-        },
+        title = stringResource(MR.strings.untrusted_extension),
+        summary = stringResource(MR.strings.untrusted_extension_message),
         onDismissRequest = onDismissRequest,
+        actions = listOf(
+            DialogAction(
+                text = stringResource(MR.strings.ext_uninstall),
+                onClick = onClickDismiss,
+            ),
+            DialogAction(
+                text = stringResource(MR.strings.ext_trust),
+                onClick = onClickConfirm,
+                primary = true,
+            ),
+        ),
     )
 }
 
@@ -653,24 +642,19 @@ fun UnsupportedExtensionDialog(
     onDismissRequest: () -> Unit,
 ) {
     AlertDialog(
-        title = {
-            Text(text = stringResource(MR.strings.ext_unsupported))
-        },
-        text = {
-            Text(text = stringResource(MR.strings.ext_unsupported_install_message))
-        },
-        confirmButton = {
-            TextButton(onClick = onDismissRequest) {
-                Text(text = stringResource(MR.strings.action_ok))
-            }
-        },
+        title = stringResource(MR.strings.ext_unsupported),
+        summary = stringResource(MR.strings.ext_unsupported_install_message),
         onDismissRequest = onDismissRequest,
+        actions = listOf(
+            DialogAction(
+                text = stringResource(MR.strings.action_ok),
+                onClick = onDismissRequest,
+                primary = true,
+            ),
+        ),
     )
 }
 
-/**
- * Confirms uninstalling a privately installed extension, laid out like the system package installer's prompt.
- */
 @Composable
 fun PrivateExtensionUninstallDialog(
     extension: Extension,
@@ -678,14 +662,8 @@ fun PrivateExtensionUninstallDialog(
     onDismissRequest: () -> Unit,
 ) {
     AlertDialog(
-        modifier = Modifier
-            .padding(horizontal = 32.dp)
-            .fillMaxWidth(),
-        properties = DialogProperties(usePlatformDefaultWidth = false),
-        title = {
-            Text(text = stringResource(MR.strings.ext_confirm_uninstall))
-        },
-        text = {
+        title = stringResource(MR.strings.ext_confirm_uninstall),
+        content = {
             Row(
                 modifier = Modifier.padding(vertical = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -697,31 +675,25 @@ fun PrivateExtensionUninstallDialog(
                 )
                 Text(
                     text = extension.name,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    style = MaterialTheme.typography.bodyLarge,
+                    color = MihonTheme.colorScheme.onSurface,
+                    style = MihonTheme.typography.bodyLarge,
                 )
             }
         },
-        confirmButton = {
-            Button(
+        onDismissRequest = onDismissRequest,
+        actions = listOf(
+            DialogAction(
+                text = stringResource(MR.strings.action_cancel),
+                onClick = onDismissRequest,
+            ),
+            DialogAction(
+                text = stringResource(MR.strings.ext_uninstall),
                 onClick = {
                     onConfirm()
                     onDismissRequest()
                 },
-            ) {
-                Text(text = stringResource(MR.strings.ext_uninstall))
-            }
-        },
-        dismissButton = {
-            OutlinedButton(
-                onClick = onDismissRequest,
-                colors = ButtonDefaults.outlinedButtonColors(
-                    contentColor = MaterialTheme.colorScheme.primary,
-                ),
-            ) {
-                Text(text = stringResource(MR.strings.action_cancel))
-            }
-        },
-        onDismissRequest = onDismissRequest,
+                primary = true,
+            ),
+        ),
     )
 }

@@ -12,17 +12,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.FilledIconButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButtonColors
-import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderState
-import androidx.compose.material3.Text
-import androidx.compose.material3.VerticalSlider
-import androidx.compose.material3.rememberSliderState
-import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -49,7 +38,16 @@ import mihon.icons.materialsymbols.rounded.SkipNext
 import mihon.icons.materialsymbols.rounded.SkipPrevious
 import mihon.presentation.core.util.isTabletUi
 import tachiyomi.i18n.MR
+import tachiyomi.presentation.core.components.miuix.FilledIconButton
+import tachiyomi.presentation.core.components.miuix.IconButtonColors
+import tachiyomi.presentation.core.components.miuix.IconButtonDefaults
+import tachiyomi.presentation.core.components.miuix.Slider
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.MihonTheme
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.basic.VerticalSlider
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 import kotlin.math.roundToInt
 
 enum class ChapterNavigatorType {
@@ -77,21 +75,6 @@ fun ChapterNavigator(
 ) {
     val haptic = LocalHapticFeedback.current
 
-    val state = if (totalPages > 1) {
-        key(totalPages) {
-            rememberSliderState(
-                value = currentPage.toFloat(),
-                steps = totalPages - 2,
-                trackRange = 1f..totalPages.toFloat(),
-            )
-        }
-            .also {
-                it.value = currentPage.toFloat()
-            }
-    } else {
-        null
-    }
-
     val interactionSource = remember { MutableInteractionSource() }
     val sliderDragged by interactionSource.collectIsDraggedAsState()
     LaunchedEffect(currentPage) {
@@ -104,8 +87,7 @@ fun ChapterNavigator(
     val mainAxisPadding = if (isTabletUi) 24.dp else 8.dp
 
     // Match with toolbar background color set in ReaderActivity
-    val backgroundColor = MaterialTheme.colorScheme
-        .surfaceColorAtElevation(3.dp)
+    val backgroundColor = MiuixTheme.colorScheme.surfaceContainer
         .copy(alpha = if (isSystemInDarkTheme()) 0.9f else 0.95f)
     val buttonColor = IconButtonDefaults.filledIconButtonColors(
         containerColor = backgroundColor,
@@ -117,7 +99,6 @@ fun ChapterNavigator(
     if (type.isHorizontal()) {
         HorizontalChapterNavigator(
             isRtl = type == ChapterNavigatorType.HORIZONTAL_RTL,
-            state = state,
             onNextChapter = onNextChapter,
             enabledNext = enabledNext,
             onPreviousChapter = onPreviousChapter,
@@ -134,7 +115,6 @@ fun ChapterNavigator(
         )
     } else {
         VerticalChapterNavigator(
-            state = state,
             onNextChapter = onNextChapter,
             enabledNext = enabledNext,
             onPreviousChapter = onPreviousChapter,
@@ -143,7 +123,6 @@ fun ChapterNavigator(
             totalPages = totalPages,
             onPageChange = onPageChange,
             onPageChangeFinished = onPageIndexChangeFinished,
-            interactionSource = interactionSource,
             mainAxisPadding = mainAxisPadding,
             backgroundColor = backgroundColor,
             buttonColor = buttonColor,
@@ -155,7 +134,6 @@ fun ChapterNavigator(
 @Composable
 fun HorizontalChapterNavigator(
     isRtl: Boolean,
-    state: SliderState?,
     onNextChapter: () -> Unit,
     enabledNext: Boolean,
     onPreviousChapter: () -> Unit,
@@ -193,7 +171,7 @@ fun HorizontalChapterNavigator(
                 )
             }
 
-            if (state != null) {
+            if (totalPages > 1) {
                 CompositionLocalProvider(LocalLayoutDirection provides layoutDirection) {
                     Row(
                         modifier = Modifier
@@ -210,11 +188,13 @@ fun HorizontalChapterNavigator(
                         }
 
                         Slider(
-                            state = state,
+                            value = currentPage.toFloat(),
+                            onValueChange = { onPageChange(it.roundToInt()) },
                             modifier = Modifier
                                 .weight(1f)
                                 .padding(horizontal = 8.dp),
-                            onValueChange = { onPageChange(it.roundToInt()) },
+                            valueRange = 1f..totalPages.toFloat(),
+                            steps = (totalPages - 2).coerceAtLeast(0),
                             onValueChangeFinished = onPageChangeFinished,
                             interactionSource = interactionSource,
                         )
@@ -244,7 +224,6 @@ fun HorizontalChapterNavigator(
 
 @Composable
 fun VerticalChapterNavigator(
-    state: SliderState?,
     onNextChapter: () -> Unit,
     enabledNext: Boolean,
     onPreviousChapter: () -> Unit,
@@ -253,7 +232,6 @@ fun VerticalChapterNavigator(
     totalPages: Int,
     onPageChange: (Int) -> Unit,
     onPageChangeFinished: () -> Unit,
-    interactionSource: MutableInteractionSource,
     mainAxisPadding: Dp,
     backgroundColor: Color,
     buttonColor: IconButtonColors,
@@ -277,7 +255,7 @@ fun VerticalChapterNavigator(
             )
         }
 
-        if (state != null) {
+        if (totalPages > 1) {
             Column(
                 modifier = Modifier
                     .weight(1f)
@@ -289,13 +267,14 @@ fun VerticalChapterNavigator(
                 Text(text = currentPage.toString())
 
                 VerticalSlider(
-                    state = state,
+                    value = currentPage.toFloat(),
+                    onValueChange = { onPageChange(it.roundToInt()) },
                     modifier = Modifier
                         .weight(1f)
                         .padding(vertical = 8.dp),
-                    onValueChange = { onPageChange(it.roundToInt()) },
+                    valueRange = 1f..totalPages.toFloat(),
+                    steps = (totalPages - 2).coerceAtLeast(0),
                     onValueChangeFinished = onPageChangeFinished,
-                    interactionSource = interactionSource,
                 )
 
                 Text(text = totalPages.toString())

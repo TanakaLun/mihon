@@ -33,12 +33,6 @@ import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -64,13 +58,6 @@ import androidx.interpolator.view.animation.LinearOutSlowInInterpolator
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
-import androidx.navigation3.runtime.NavKey
-import androidx.navigation3.runtime.entryProvider
-import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
-import androidx.navigation3.runtime.result.ResultEventBus
-import androidx.navigation3.runtime.result.rememberResultEventBus
-import androidx.navigation3.runtime.result.rememberResultEventBusNavEntryDecorator
 import dev.zacsweers.metro.Inject
 import eu.kanade.domain.base.BasePreferences
 import eu.kanade.domain.source.interactor.GetIncognitoState
@@ -117,28 +104,24 @@ import mihon.core.navigation.GlobalSearchRoute
 import mihon.core.navigation.HomeRoute
 import mihon.core.navigation.LocalAssistContentManager
 import mihon.core.navigation.LocalNavigator
+import mihon.core.navigation.LocalResultEventBus
 import mihon.core.navigation.MangaRoute
 import mihon.core.navigation.Navigator
 import mihon.core.navigation.NavigatorDisplay
 import mihon.core.navigation.NewUpdateRoute
 import mihon.core.navigation.OnboardingRoute
 import mihon.core.navigation.RestoreBackupRoute
+import mihon.core.navigation.ResultEventBus
 import mihon.core.navigation.SupportUsRoute
-import mihon.core.navigation.TrackInfoDialogRoute
 import mihon.core.navigation.appEntries
-import mihon.core.navigation.predictiveBackPop
 import mihon.core.navigation.rememberNavigator
-import mihon.core.navigation.rememberOverlaySheetSceneStrategy
-import mihon.core.navigation.rememberPredictiveBackNavEntryDecorator
-import mihon.core.navigation.rememberTwoPaneSettingsSceneStrategy
+import mihon.core.navigation.rememberResultEventBus
 import mihon.data.cache.ChapterCache
 import mihon.domain.database.repository.DatabaseRepository
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.automirroredrounded.OpenInNew
 import mihon.icons.materialsymbols.roundedfilled.VolunteerActivism
 import mihon.presentation.core.util.isTabletUi
-import soup.compose.material.motion.animation.materialSharedAxisX
-import soup.compose.material.motion.animation.rememberSlideDistance
 import tachiyomi.core.common.Constants
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.library.service.LibraryPreferences
@@ -146,8 +129,15 @@ import tachiyomi.domain.release.interactor.GetApplicationRelease
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.components.material.padding
+import tachiyomi.presentation.core.components.miuix.Button
+import tachiyomi.presentation.core.components.miuix.OutlinedButton
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.MihonTheme
 import tachiyomi.presentation.core.util.collectAsState
+import top.yukonga.miuix.kmp.basic.HorizontalDivider
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
@@ -243,7 +233,7 @@ class MainActivity : BaseActivity() {
                 indexing -> IndexingBannerBackgroundColor
                 downloadOnly -> DownloadedOnlyBannerBackgroundColor
                 incognito -> IncognitoModeBannerBackgroundColor
-                else -> MaterialTheme.colorScheme.surface
+                else -> MiuixTheme.colorScheme.surface
             }
             LaunchedEffect(isSystemInDarkTheme, statusBarBackgroundColor) {
                 // Draw edge-to-edge and set system bars color to transparent
@@ -256,15 +246,11 @@ class MainActivity : BaseActivity() {
             }
 
             val navigator = rememberNavigator(HomeRoute)
-            val twoPaneStrategy = rememberTwoPaneSettingsSceneStrategy<NavKey>()
-            val overlaySheetSceneStrategy = rememberOverlaySheetSceneStrategy<NavKey>()
             val resultEventBus = rememberResultEventBus()
-            val resultEventBusNavEntryDecorator = rememberResultEventBusNavEntryDecorator<NavKey>(
-                resultEventBus = resultEventBus,
-            )
 
             CompositionLocalProvider(
                 LocalNavigator provides navigator,
+                LocalResultEventBus provides resultEventBus,
                 LocalAssistContentManager provides assistContentManager,
             ) {
                 LaunchedEffect(navigator) {
@@ -300,26 +286,14 @@ class MainActivity : BaseActivity() {
                 ) { contentPadding ->
                     // Consume insets already used by app state banners
                     Box {
-                        val slideDistance = rememberSlideDistance()
                         NavigatorDisplay(
                             navigator = navigator,
-                            sceneStrategies = listOf(twoPaneStrategy, overlaySheetSceneStrategy),
-                            transitionSpec = { materialSharedAxisX(forward = true, slideDistance = slideDistance) },
-                            popTransitionSpec = { materialSharedAxisX(forward = false, slideDistance = slideDistance) },
-                            predictivePopTransitionSpec = { predictiveBackPop() },
-                            entryDecorators = listOf(
-                                rememberSaveableStateHolderNavEntryDecorator(),
-                                rememberViewModelStoreNavEntryDecorator(),
-                                resultEventBusNavEntryDecorator,
-                                rememberPredictiveBackNavEntryDecorator(navigator),
-                            ),
-                            entryProvider = entryProvider {
-                                appEntries()
-                            },
                             modifier = Modifier
                                 .padding(contentPadding)
                                 .consumeWindowInsets(contentPadding),
-                        )
+                        ) {
+                            appEntries()
+                        }
 
                         // Draw navigation bar scrim when needed
                         if (remember { isNavigationBarNeedsScrim() }) {
@@ -329,7 +303,7 @@ class MainActivity : BaseActivity() {
                                     .fillMaxWidth()
                                     .windowInsetsBottomHeight(WindowInsets.navigationBars)
                                     .alpha(0.8f)
-                                    .background(MaterialTheme.colorScheme.surfaceContainer),
+                                    .background(MiuixTheme.colorScheme.surfaceContainer),
                             )
                         }
                     }
@@ -380,7 +354,7 @@ class MainActivity : BaseActivity() {
     override fun onProvideAssistContent(outContent: AssistContent) {
         super.onProvideAssistContent(outContent)
         val navigator = navigator ?: return
-        val route = navigator.routes.lastOrNull { it !is TrackInfoDialogRoute } ?: return
+        val route = navigator.current
         assistContentManager.urlFor(route, navigator.routes)?.let { outContent.webUri = it.toUri() }
     }
 
@@ -502,20 +476,20 @@ class MainActivity : BaseActivity() {
                     ) {
                         Text(
                             text = stringResource(MR.strings.donationCampaign_title),
-                            color = MaterialTheme.colorScheme.primary,
-                            style = MaterialTheme.typography.headlineSmall,
+                            color = MihonTheme.colorScheme.primary,
+                            style = MihonTheme.typography.headlineSmall,
                         )
                         Text(
                             text = stringResource(MR.strings.donationCampaign_paragraph1),
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = MihonTheme.typography.bodyMedium,
                         )
                         Text(
                             text = stringResource(MR.strings.donationCampaign_paragraph2),
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = MihonTheme.typography.bodyMedium,
                         )
                         Text(
                             text = stringResource(MR.strings.donationCampaign_paragraph3),
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = MihonTheme.typography.bodyMedium,
                         )
                     }
 
@@ -523,8 +497,8 @@ class MainActivity : BaseActivity() {
 
                     Button(
                         modifier = Modifier
-                            .padding(top = MaterialTheme.padding.small)
-                            .padding(horizontal = MaterialTheme.padding.medium)
+                            .padding(top = MihonTheme.padding.small)
+                            .padding(horizontal = MihonTheme.padding.medium)
                             .fillMaxWidth(),
                         onClick = {
                             navigator.push(SupportUsRoute)
@@ -533,7 +507,7 @@ class MainActivity : BaseActivity() {
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
+                            horizontalArrangement = Arrangement.spacedBy(MihonTheme.padding.small),
                         ) {
                             Icon(
                                 imageVector = MaterialSymbols.RoundedFilled.VolunteerActivism,
@@ -541,15 +515,15 @@ class MainActivity : BaseActivity() {
                             )
                             Text(
                                 text = stringResource(MR.strings.label_support_us),
-                                color = MaterialTheme.colorScheme.onPrimary,
+                                color = MihonTheme.colorScheme.onPrimary,
                             )
                         }
                     }
                     Row(
-                        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
+                        horizontalArrangement = Arrangement.spacedBy(MihonTheme.padding.small),
                         modifier = Modifier
-                            .padding(bottom = MaterialTheme.padding.small)
-                            .padding(horizontal = MaterialTheme.padding.medium),
+                            .padding(bottom = MihonTheme.padding.small)
+                            .padding(horizontal = MihonTheme.padding.medium),
                     ) {
                         OutlinedButton(
                             modifier = Modifier
@@ -559,7 +533,7 @@ class MainActivity : BaseActivity() {
                         ) {
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
+                                horizontalArrangement = Arrangement.spacedBy(MihonTheme.padding.small),
                             ) {
                                 Text(
                                     text = stringResource(MR.strings.donationCampaign_contactPlatform),
@@ -671,7 +645,7 @@ class MainActivity : BaseActivity() {
             }
             Intent.ACTION_APPLICATION_PREFERENCES -> {
                 navigator.popToRoot()
-                navigator.openSettings(twoPane = resources.configuration.isTabletUi())
+                navigator.openSettings()
                 null
             }
             Intent.ACTION_SEARCH, Intent.ACTION_SEND, "com.google.android.gms.actions.SEARCH_ACTION" -> {

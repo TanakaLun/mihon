@@ -8,11 +8,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.material3.ElevatedCard
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -33,7 +28,12 @@ import mihon.icons.simpleicons.Discord
 import mihon.icons.simpleicons.SimpleIcons
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.padding
+import tachiyomi.presentation.core.components.miuix.ElevatedCard
+import tachiyomi.presentation.core.components.miuix.IconButton
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.MihonTheme
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.Text
 
 @Composable
 fun ExtensionStoresContent(
@@ -49,7 +49,7 @@ fun ExtensionStoresContent(
     LazyColumn(
         state = lazyListState,
         contentPadding = paddingValues,
-        verticalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
+        verticalArrangement = Arrangement.spacedBy(MihonTheme.padding.small),
         modifier = modifier,
     ) {
         repos.forEach {
@@ -83,17 +83,17 @@ private fun ExtensionStoresListItem(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(
-                    start = MaterialTheme.padding.medium,
-                    top = MaterialTheme.padding.medium,
-                    end = MaterialTheme.padding.medium,
+                    start = MihonTheme.padding.medium,
+                    top = MihonTheme.padding.medium,
+                    end = MihonTheme.padding.medium,
                 ),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             ExtensionStoreIcon(store = store)
             Text(
                 text = store.name,
-                modifier = Modifier.padding(start = MaterialTheme.padding.medium),
-                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.padding(start = MihonTheme.padding.medium),
+                style = MihonTheme.typography.titleMedium,
             )
         }
 
@@ -147,7 +147,7 @@ private fun ExtensionStoreIcon(
             onError = { failed = true },
             modifier = modifier
                 .size(24.dp)
-                .clip(MaterialTheme.shapes.extraSmall),
+                .clip(MihonTheme.shapes.extraSmall),
         )
     } else {
         Icon(

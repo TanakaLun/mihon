@@ -13,15 +13,6 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -71,244 +62,257 @@ import tachiyomi.presentation.core.components.CheckboxItem
 import tachiyomi.presentation.core.components.HeadingItem
 import tachiyomi.presentation.core.components.SettingsChipRow
 import tachiyomi.presentation.core.components.SettingsItemsPaddings
+import tachiyomi.presentation.core.components.SheetCard
 import tachiyomi.presentation.core.components.SliderItem
 import tachiyomi.presentation.core.components.material.padding
+import tachiyomi.presentation.core.components.miuix.AlertDialog
+import tachiyomi.presentation.core.components.miuix.Checkbox
+import tachiyomi.presentation.core.components.miuix.DialogAction
+import tachiyomi.presentation.core.components.miuix.FilterChip
+import tachiyomi.presentation.core.components.miuix.IconButton
+import tachiyomi.presentation.core.components.miuix.OutlinedTextField
+import tachiyomi.presentation.core.components.miuix.TextButton
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.MihonTheme
 import tachiyomi.presentation.core.util.collectAsState
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.Text
 import java.text.NumberFormat
 import kotlin.math.roundToInt
 
 @Composable
 internal fun WebGpuViewerSettings(viewModel: ReaderSettingsViewModel) {
-    HeadingItem(MR.strings.pref_category_for_this_series)
-    val manga by viewModel.mangaFlow.collectAsState()
+    SheetCard {
+        HeadingItem(MR.strings.pref_category_for_this_series)
+        val manga by viewModel.mangaFlow.collectAsState()
 
-    val readingMode = remember(manga) { ReadingMode.fromPreference(manga?.readingMode?.toInt()) }
-    SettingsChipRow(MR.strings.pref_category_reading_mode) {
-        ReadingMode.entries.forEach {
-            FilterChip(
-                selected = it == readingMode,
-                onClick = { viewModel.setReadingMode(it) },
-                label = { Text(stringResource(it.stringRes)) },
-            )
-        }
-    }
-
-    val resolved by viewModel.readingMode.collectAsState()
-    val isPaged = resolved.type is ReadingMode.ViewerType.Pager
-
-    val dualPageView by viewModel.preferences.dualPageView.collectAsState()
-    val windowSize = LocalWindowInfo.current.containerSize
-    val isDual = isPaged && when (dualPageView) {
-        ReaderPreferences.DualPageView.NEVER -> false
-        ReaderPreferences.DualPageView.ALWAYS -> true
-        ReaderPreferences.DualPageView.WIDE -> windowSize.width > windowSize.height
-    }
-    val isSingle = isPaged && !isDual
-
-    if (isPaged) {
-        SettingsChipRow(MR.strings.pref_dual_page_view) {
-            ReaderPreferences.DualPageView.entries.forEach {
+        val readingMode = remember(manga) { ReadingMode.fromPreference(manga?.readingMode?.toInt()) }
+        SettingsChipRow(MR.strings.pref_category_reading_mode) {
+            ReadingMode.entries.forEach {
                 FilterChip(
-                    selected = it == dualPageView,
-                    onClick = { viewModel.preferences.dualPageView.set(it) },
-                    label = { Text(stringResource(it.titleRes)) },
+                    selected = it == readingMode,
+                    onClick = { viewModel.setReadingMode(it) },
+                    label = { Text(stringResource(it.stringRes)) },
                 )
             }
         }
-    }
 
-    if (!isPaged) {
-        val numberFormat = remember { NumberFormat.getPercentInstance() }
-        val continuousMinWidth by viewModel.preferences.continuousMinWidth.collectAsState()
-        SliderItem(
-            value = continuousMinWidth,
-            valueRange = ReaderPreferences.let { 1..100 },
-            label = stringResource(MR.strings.pref_continuous_minwidth),
-            valueString = numberFormat.format(continuousMinWidth / 100f),
-            onChange = {
-                viewModel.preferences.continuousMinWidth.set(it)
-            },
-            pillColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-        )
+        val resolved by viewModel.readingMode.collectAsState()
+        val isPaged = resolved.type is ReadingMode.ViewerType.Pager
 
-        if (resolved == ReadingMode.CONTINUOUS_VERTICAL) {
-            val continuousGap by viewModel.preferences.continuousGap.collectAsState()
+        val dualPageView by viewModel.preferences.dualPageView.collectAsState()
+        val windowSize = LocalWindowInfo.current.containerSize
+        val isDual = isPaged && when (dualPageView) {
+            ReaderPreferences.DualPageView.NEVER -> false
+            ReaderPreferences.DualPageView.ALWAYS -> true
+            ReaderPreferences.DualPageView.WIDE -> windowSize.width > windowSize.height
+        }
+        val isSingle = isPaged && !isDual
+
+        if (isPaged) {
+            SettingsChipRow(MR.strings.pref_dual_page_view) {
+                ReaderPreferences.DualPageView.entries.forEach {
+                    FilterChip(
+                        selected = it == dualPageView,
+                        onClick = { viewModel.preferences.dualPageView.set(it) },
+                        label = { Text(stringResource(it.titleRes)) },
+                    )
+                }
+            }
+        }
+
+        if (!isPaged) {
+            val numberFormat = remember { NumberFormat.getPercentInstance() }
+            val continuousMinWidth by viewModel.preferences.continuousMinWidth.collectAsState()
             SliderItem(
-                value = continuousGap,
+                value = continuousMinWidth,
                 valueRange = ReaderPreferences.let { 1..100 },
-                label = stringResource(MR.strings.pref_continuous_gap),
-                valueString = numberFormat.format(continuousGap / 100f),
+                label = stringResource(MR.strings.pref_continuous_minwidth),
+                valueString = numberFormat.format(continuousMinWidth / 100f),
                 onChange = {
-                    viewModel.preferences.continuousGap.set(it)
+                    viewModel.preferences.continuousMinWidth.set(it)
                 },
-                pillColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                pillColor = MihonTheme.colorScheme.surfaceContainerHighest,
             )
-        }
 
-        CheckboxItem(
-            label = stringResource(MR.strings.pref_webtoon_disable_zoom_out),
-            pref = viewModel.preferences.webtoonDisableZoomOut,
-        )
-    }
-
-    val orientation = remember(manga) { ReaderOrientation.fromPreference(manga?.readerOrientation?.toInt()) }
-    SettingsChipRow(MR.strings.rotation_type) {
-        ReaderOrientation.entries.forEach {
-            FilterChip(
-                selected = it == orientation,
-                onClick = { viewModel.setOrientation(it) },
-                label = { Text(stringResource(it.stringRes)) },
-            )
-        }
-    }
-
-    val navigationModePager by viewModel.preferences.navigationModePager.collectAsState()
-    val pagerNavInverted by viewModel.preferences.pagerNavInverted.collectAsState()
-    TapZonesItems(
-        selected = navigationModePager,
-        onSelect = viewModel.preferences.navigationModePager::set,
-        invertMode = pagerNavInverted,
-        onSelectInvertMode = viewModel.preferences.pagerNavInverted::set,
-    )
-
-    if (isSingle) {
-        val imageScaleType by viewModel.preferences.imageScaleType.collectAsState()
-        SettingsChipRow(MR.strings.pref_image_scale_type) {
-            ReaderPreferences.ImageScaleTypeWebGpuViewer.forEach {
-                FilterChip(
-                    selected = ReaderPreferences.ImageScaleType[imageScaleType - 1] == it,
-                    onClick = {
-                        viewModel.preferences.imageScaleType.set(ReaderPreferences.ImageScaleType.indexOf(it) + 1)
+            if (resolved == ReadingMode.CONTINUOUS_VERTICAL) {
+                val continuousGap by viewModel.preferences.continuousGap.collectAsState()
+                SliderItem(
+                    value = continuousGap,
+                    valueRange = ReaderPreferences.let { 1..100 },
+                    label = stringResource(MR.strings.pref_continuous_gap),
+                    valueString = numberFormat.format(continuousGap / 100f),
+                    onChange = {
+                        viewModel.preferences.continuousGap.set(it)
                     },
-                    label = { Text(stringResource(it)) },
+                    pillColor = MihonTheme.colorScheme.surfaceContainerHighest,
                 )
             }
-        }
 
-        val zoomStart by viewModel.preferences.zoomStart.collectAsState()
-        SettingsChipRow(MR.strings.pref_zoom_start) {
-            ReaderPreferences.ZoomStart.forEachIndexed { index, it ->
-                FilterChip(
-                    selected = zoomStart == index + 1,
-                    onClick = { viewModel.preferences.zoomStart.set(index + 1) },
-                    label = { Text(stringResource(it)) },
-                )
-            }
-        }
-    }
-
-    if (!isPaged || isSingle) {
-        CheckboxItem(
-            label = stringResource(MR.strings.pref_crop_borders),
-            pref = viewModel.preferences.cropBorders,
-        )
-    }
-
-    if (isSingle) {
-        val cropBorders by viewModel.preferences.cropBorders.collectAsState()
-        if (cropBorders) {
             CheckboxItem(
-                label = stringResource(MR.strings.pref_crop_instead_of_zoom),
-                pref = viewModel.preferences.cropInsteadOfZoom,
+                label = stringResource(MR.strings.pref_webtoon_disable_zoom_out),
+                pref = viewModel.preferences.webtoonDisableZoomOut,
+            )
+        }
+
+        val orientation = remember(manga) { ReaderOrientation.fromPreference(manga?.readerOrientation?.toInt()) }
+        SettingsChipRow(MR.strings.rotation_type) {
+            ReaderOrientation.entries.forEach {
+                FilterChip(
+                    selected = it == orientation,
+                    onClick = { viewModel.setOrientation(it) },
+                    label = { Text(stringResource(it.stringRes)) },
+                )
+            }
+        }
+
+        val navigationModePager by viewModel.preferences.navigationModePager.collectAsState()
+        val pagerNavInverted by viewModel.preferences.pagerNavInverted.collectAsState()
+        TapZonesItems(
+            selected = navigationModePager,
+            onSelect = viewModel.preferences.navigationModePager::set,
+            invertMode = pagerNavInverted,
+            onSelectInvertMode = viewModel.preferences.pagerNavInverted::set,
+        )
+
+        if (isSingle) {
+            val imageScaleType by viewModel.preferences.imageScaleType.collectAsState()
+            SettingsChipRow(MR.strings.pref_image_scale_type) {
+                ReaderPreferences.ImageScaleTypeWebGpuViewer.forEach {
+                    FilterChip(
+                        selected = ReaderPreferences.ImageScaleType[imageScaleType - 1] == it,
+                        onClick = {
+                            viewModel.preferences.imageScaleType.set(ReaderPreferences.ImageScaleType.indexOf(it) + 1)
+                        },
+                        label = { Text(stringResource(it)) },
+                    )
+                }
+            }
+
+            val zoomStart by viewModel.preferences.zoomStart.collectAsState()
+            SettingsChipRow(MR.strings.pref_zoom_start) {
+                ReaderPreferences.ZoomStart.forEachIndexed { index, it ->
+                    FilterChip(
+                        selected = zoomStart == index + 1,
+                        onClick = { viewModel.preferences.zoomStart.set(index + 1) },
+                        label = { Text(stringResource(it)) },
+                    )
+                }
+            }
+        }
+
+        if (!isPaged || isSingle) {
+            CheckboxItem(
+                label = stringResource(MR.strings.pref_crop_borders),
+                pref = viewModel.preferences.cropBorders,
+            )
+        }
+
+        if (isSingle) {
+            val cropBorders by viewModel.preferences.cropBorders.collectAsState()
+            if (cropBorders) {
+                CheckboxItem(
+                    label = stringResource(MR.strings.pref_crop_instead_of_zoom),
+                    pref = viewModel.preferences.cropInsteadOfZoom,
+                )
+            }
+
+            CheckboxItem(
+                label = stringResource(MR.strings.pref_landscape_zoom),
+                pref = viewModel.preferences.landscapeZoom,
+            )
+
+            CheckboxItem(
+                label = stringResource(MR.strings.pref_navigate_pan),
+                pref = viewModel.preferences.navigateToPan,
             )
         }
 
         CheckboxItem(
-            label = stringResource(MR.strings.pref_landscape_zoom),
-            pref = viewModel.preferences.landscapeZoom,
+            label = stringResource(MR.strings.pref_disable_double_tap_gestures),
+            pref = viewModel.preferences.disableDoubleTapGestures,
         )
+
+        if (isSingle) {
+            val cutoutMode by viewModel.preferences.cutoutMode.collectAsState()
+            SettingsChipRow(MR.strings.pref_cutout_mode) {
+                ReaderPreferences.CutoutMode.entries.forEach {
+                    FilterChip(
+                        selected = it == cutoutMode,
+                        onClick = { viewModel.preferences.cutoutMode.set(it) },
+                        label = { Text(stringResource(it.titleRes)) },
+                    )
+                }
+            }
+
+            val transitionAnimation by viewModel.preferences.transitionAnimation.collectAsState()
+            SettingsChipRow(MR.strings.pref_transition_animation) {
+                ReaderPreferences.TransitionAnimation.entries.forEach {
+                    FilterChip(
+                        selected = it == transitionAnimation,
+                        onClick = { viewModel.preferences.transitionAnimation.set(it) },
+                        label = { Text(stringResource(it.titleRes)) },
+                    )
+                }
+            }
+        }
+
+        if (isDual) {
+            val cutoutMode by viewModel.preferences.cutoutModeDual.collectAsState()
+            SettingsChipRow(MR.strings.pref_cutout_mode_dual) {
+                ReaderPreferences.CutoutMode.entries.forEach {
+                    FilterChip(
+                        selected = it == cutoutMode,
+                        onClick = { viewModel.preferences.cutoutModeDual.set(it) },
+                        label = { Text(stringResource(it.titleRes)) },
+                    )
+                }
+            }
+
+            val transitionAnimation by viewModel.preferences.transitionAnimationDual.collectAsState()
+            SettingsChipRow(MR.strings.pref_transition_animation_dual) {
+                (
+                    ReaderPreferences.TransitionAnimation.entries - ReaderPreferences.TransitionAnimation.FLIP_LEFT -
+                        ReaderPreferences.TransitionAnimation.FLIP_RIGHT
+                    ).forEach {
+                    FilterChip(
+                        selected = it == transitionAnimation,
+                        onClick = { viewModel.preferences.transitionAnimationDual.set(it) },
+                        label = { Text(stringResource(it.titleRes)) },
+                    )
+                }
+            }
+        }
+
+        val context = LocalContext.current
+        LaunchedEffect(Unit) {
+            WebGpuShaders.prune(
+                context,
+                listOf(
+                    viewModel.preferences.imageFilters,
+                    viewModel.preferences.tileFilters,
+                    viewModel.preferences.upscaler,
+                    viewModel.preferences.downscaler,
+                ),
+            )
+        }
 
         CheckboxItem(
-            label = stringResource(MR.strings.pref_navigate_pan),
-            pref = viewModel.preferences.navigateToPan,
+            label = stringResource(MR.strings.pref_fast_rendering_only),
+            pref = viewModel.preferences.fastRenderingOnly,
         )
-    }
+        val fastRenderingOnly by viewModel.preferences.fastRenderingOnly.collectAsState()
+        if (!fastRenderingOnly) {
+            ShaderList(MR.strings.pref_image_filters, viewModel.preferences.imageFilters)
+            ShaderList(MR.strings.pref_tile_filters, viewModel.preferences.tileFilters)
+            SamplerItem(MR.strings.pref_upscaler, Sampler.CATMULL_ROM_FILE, viewModel.preferences.upscaler)
+            SamplerItem(MR.strings.pref_downscaler, Sampler.BOX_FILE, viewModel.preferences.downscaler)
 
-    CheckboxItem(
-        label = stringResource(MR.strings.pref_disable_double_tap_gestures),
-        pref = viewModel.preferences.disableDoubleTapGestures,
-    )
-
-    if (isSingle) {
-        val cutoutMode by viewModel.preferences.cutoutMode.collectAsState()
-        SettingsChipRow(MR.strings.pref_cutout_mode) {
-            ReaderPreferences.CutoutMode.entries.forEach {
-                FilterChip(
-                    selected = it == cutoutMode,
-                    onClick = { viewModel.preferences.cutoutMode.set(it) },
-                    label = { Text(stringResource(it.titleRes)) },
-                )
-            }
+            CheckboxItem(
+                label = stringResource(MR.strings.pref_hold_until_final),
+                pref = viewModel.preferences.holdUntilFinal,
+            )
         }
-
-        val transitionAnimation by viewModel.preferences.transitionAnimation.collectAsState()
-        SettingsChipRow(MR.strings.pref_transition_animation) {
-            ReaderPreferences.TransitionAnimation.entries.forEach {
-                FilterChip(
-                    selected = it == transitionAnimation,
-                    onClick = { viewModel.preferences.transitionAnimation.set(it) },
-                    label = { Text(stringResource(it.titleRes)) },
-                )
-            }
-        }
-    }
-
-    if (isDual) {
-        val cutoutMode by viewModel.preferences.cutoutModeDual.collectAsState()
-        SettingsChipRow(MR.strings.pref_cutout_mode_dual) {
-            ReaderPreferences.CutoutMode.entries.forEach {
-                FilterChip(
-                    selected = it == cutoutMode,
-                    onClick = { viewModel.preferences.cutoutModeDual.set(it) },
-                    label = { Text(stringResource(it.titleRes)) },
-                )
-            }
-        }
-
-        val transitionAnimation by viewModel.preferences.transitionAnimationDual.collectAsState()
-        SettingsChipRow(MR.strings.pref_transition_animation_dual) {
-            (
-                ReaderPreferences.TransitionAnimation.entries - ReaderPreferences.TransitionAnimation.FLIP_LEFT -
-                    ReaderPreferences.TransitionAnimation.FLIP_RIGHT
-                ).forEach {
-                FilterChip(
-                    selected = it == transitionAnimation,
-                    onClick = { viewModel.preferences.transitionAnimationDual.set(it) },
-                    label = { Text(stringResource(it.titleRes)) },
-                )
-            }
-        }
-    }
-
-    val context = LocalContext.current
-    LaunchedEffect(Unit) {
-        WebGpuShaders.prune(
-            context,
-            listOf(
-                viewModel.preferences.imageFilters,
-                viewModel.preferences.tileFilters,
-                viewModel.preferences.upscaler,
-                viewModel.preferences.downscaler,
-            ),
-        )
-    }
-
-    CheckboxItem(
-        label = stringResource(MR.strings.pref_fast_rendering_only),
-        pref = viewModel.preferences.fastRenderingOnly,
-    )
-    val fastRenderingOnly by viewModel.preferences.fastRenderingOnly.collectAsState()
-    if (!fastRenderingOnly) {
-        ShaderList(MR.strings.pref_image_filters, viewModel.preferences.imageFilters)
-        ShaderList(MR.strings.pref_tile_filters, viewModel.preferences.tileFilters)
-        SamplerItem(MR.strings.pref_upscaler, Sampler.CATMULL_ROM_FILE, viewModel.preferences.upscaler)
-        SamplerItem(MR.strings.pref_downscaler, Sampler.BOX_FILE, viewModel.preferences.downscaler)
-
-        CheckboxItem(
-            label = stringResource(MR.strings.pref_hold_until_final),
-            pref = viewModel.preferences.holdUntilFinal,
-        )
     }
 }
 
@@ -336,21 +340,23 @@ private fun rememberShaderPicker(pref: Preference<List<WebGpuShader>>, sampler: 
     error?.let { message ->
         AlertDialog(
             onDismissRequest = { error = null },
-            confirmButton = {
-                TextButton(onClick = { error = null }) {
-                    Text(stringResource(MR.strings.action_ok))
-                }
-            },
-            title = { Text(stringResource(MR.strings.image_filter_invalid)) },
-            text = {
+            title = stringResource(MR.strings.image_filter_invalid),
+            content = {
                 SelectionContainer(Modifier.verticalScroll(rememberScrollState())) {
                     Text(
                         text = message,
                         fontFamily = FontFamily.Monospace,
-                        style = MaterialTheme.typography.bodySmall,
+                        style = MihonTheme.typography.bodySmall,
                     )
                 }
             },
+            actions = listOf(
+                DialogAction(
+                    text = stringResource(MR.strings.action_ok),
+                    onClick = { error = null },
+                    primary = true,
+                ),
+            ),
         )
     }
 
@@ -371,7 +377,7 @@ private fun SamplerItem(labelRes: StringResource, defaultName: String, pref: Pre
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = SettingsItemsPaddings.Horizontal, end = MaterialTheme.padding.small),
+            .padding(start = SettingsItemsPaddings.Horizontal, end = MihonTheme.padding.small),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
@@ -436,7 +442,7 @@ private fun ShaderList(labelRes: StringResource, pref: Preference<List<WebGpuSha
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(start = SettingsItemsPaddings.Horizontal, end = MaterialTheme.padding.small),
+                            .padding(start = SettingsItemsPaddings.Horizontal, end = MihonTheme.padding.small),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Icon(
@@ -448,7 +454,7 @@ private fun ShaderList(labelRes: StringResource, pref: Preference<List<WebGpuSha
                             text = shader.name,
                             modifier = Modifier
                                 .weight(1f)
-                                .padding(horizontal = MaterialTheme.padding.medium),
+                                .padding(horizontal = MihonTheme.padding.medium),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -480,12 +486,12 @@ private fun ShaderList(labelRes: StringResource, pref: Preference<List<WebGpuSha
     }
     TextButton(
         onClick = pick,
-        modifier = Modifier.padding(horizontal = SettingsItemsPaddings.Horizontal - MaterialTheme.padding.small),
+        modifier = Modifier.padding(horizontal = SettingsItemsPaddings.Horizontal - MihonTheme.padding.small),
     ) {
         Icon(imageVector = MaterialSymbols.Rounded.Add, contentDescription = null)
         Text(
             text = stringResource(MR.strings.action_add_shader),
-            modifier = Modifier.padding(start = MaterialTheme.padding.small),
+            modifier = Modifier.padding(start = MihonTheme.padding.small),
         )
     }
 }
@@ -537,20 +543,20 @@ private fun ShaderParams(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Column(Modifier.weight(1f)) {
-                            Text(text = title, style = MaterialTheme.typography.bodyMedium)
+                            Text(text = title, style = MihonTheme.typography.bodyMedium)
                             if (param.description.isNotEmpty()) {
-                                Text(text = param.description, style = MaterialTheme.typography.bodySmall)
+                                Text(text = param.description, style = MihonTheme.typography.bodySmall)
                             }
                         }
                         Checkbox(checked = checked, onCheckedChange = null)
                     }
                 } else if (param.type == ImageFilterWgsl.ParamType.Enum) {
                     Column(itemModifier) {
-                        Text(text = title, style = MaterialTheme.typography.bodyMedium)
+                        Text(text = title, style = MihonTheme.typography.bodyMedium)
                         if (param.description.isNotEmpty()) {
-                            Text(text = param.description, style = MaterialTheme.typography.bodySmall)
+                            Text(text = param.description, style = MihonTheme.typography.bodySmall)
                         }
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small)) {
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(MihonTheme.padding.small)) {
                             param.options.forEachIndexed { i, option ->
                                 FilterChip(
                                     selected = value.roundToInt() == i,
@@ -574,8 +580,8 @@ private fun ShaderParams(
                             val new = min + span * it / positions
                             set(if (integer) new.roundToInt().toFloat() else new)
                         },
-                        titleStyle = MaterialTheme.typography.bodyMedium,
-                        pillColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                        titleStyle = MihonTheme.typography.bodyMedium,
+                        pillColor = MihonTheme.colorScheme.surfaceContainerHighest,
                         modifier = itemModifier,
                     )
                 } else {
@@ -599,7 +605,7 @@ private fun ShaderParams(
                 IconButton(
                     onClick = { set(null) },
                     enabled = param.name in shader.values,
-                    modifier = Modifier.padding(end = MaterialTheme.padding.small),
+                    modifier = Modifier.padding(end = MihonTheme.padding.small),
                 ) {
                     Icon(
                         imageVector = MaterialSymbols.Rounded.Refresh,

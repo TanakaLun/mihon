@@ -4,11 +4,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ElevatedCard
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -20,7 +15,12 @@ import sh.calvin.reorderable.ReorderableCollectionItemScope
 import tachiyomi.domain.category.model.Category
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.padding
+import tachiyomi.presentation.core.components.miuix.ElevatedCard
+import tachiyomi.presentation.core.components.miuix.IconButton
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.MihonTheme
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.Text
 
 @Composable
 fun ReorderableCollectionItemScope.CategoryListItem(
@@ -34,10 +34,10 @@ fun ReorderableCollectionItemScope.CategoryListItem(
             modifier = Modifier
                 .fillMaxWidth()
                 .clickable(onClick = onRename)
-                .padding(vertical = MaterialTheme.padding.small)
+                .padding(vertical = MihonTheme.padding.small)
                 .padding(
-                    start = MaterialTheme.padding.small,
-                    end = MaterialTheme.padding.medium,
+                    start = MihonTheme.padding.small,
+                    end = MihonTheme.padding.medium,
                 ),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -45,7 +45,7 @@ fun ReorderableCollectionItemScope.CategoryListItem(
                 imageVector = MaterialSymbols.Rounded.DragHandle,
                 contentDescription = null,
                 modifier = Modifier
-                    .padding(MaterialTheme.padding.medium)
+                    .padding(MihonTheme.padding.medium)
                     .draggableHandle(),
             )
             Text(

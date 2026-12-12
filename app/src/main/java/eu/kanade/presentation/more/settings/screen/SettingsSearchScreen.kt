@@ -1,143 +1,68 @@
 package eu.kanade.presentation.more.settings.screen
 
 import androidx.compose.animation.Crossfade
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.paddingFromBaseline
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.input.TextFieldLineLimits
-import androidx.compose.foundation.text.input.clearText
-import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.NonRestartableComposable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
-import androidx.navigation3.runtime.NavKey
-import eu.kanade.presentation.components.UpIcon
+import eu.kanade.presentation.components.SearchToolbar
 import eu.kanade.presentation.more.settings.Preference
 import kotlinx.coroutines.flow.collectLatest
-import mihon.core.navigation.LocalBackButtonVisibility
 import mihon.core.navigation.LocalNavigator
-import mihon.icons.materialsymbols.MaterialSymbols
-import mihon.icons.materialsymbols.rounded.Close
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.EmptyScreen
-import tachiyomi.presentation.core.util.runOnEnterKeyPressed
+import top.yukonga.miuix.kmp.basic.BasicComponent
+import top.yukonga.miuix.kmp.nav.core.NavKey
 
 @Composable
 fun SettingsSearchScreen() {
     val navigator = LocalNavigator.current
     val softKeyboardController = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
-    val focusRequester = remember { FocusRequester() }
     val listState = rememberLazyListState()
+    var searchQuery by rememberSaveable { mutableStateOf("") }
 
-    // Hide keyboard on change screen
     DisposableEffect(Unit) {
-        onDispose {
+        onDispose { softKeyboardController?.hide() }
+    }
+    LaunchedEffect(listState.isScrollInProgress) {
+        if (listState.isScrollInProgress) {
+            focusManager.clearFocus()
             softKeyboardController?.hide()
         }
     }
 
-    // Hide keyboard on outside text field is touched
-    LaunchedEffect(listState.isScrollInProgress) {
-        if (listState.isScrollInProgress) {
-            focusManager.clearFocus()
-        }
-    }
-
-    // Request text field focus on launch
-    LaunchedEffect(focusRequester) {
-        focusRequester.requestFocus()
-    }
-
-    val textFieldState = rememberTextFieldState()
     Scaffold(
         topBar = {
-            Column {
-                TopAppBar(
-                    navigationIcon = {
-                        if (LocalBackButtonVisibility.current) {
-                            IconButton(onClick = navigator::pop) {
-                                UpIcon()
-                            }
-                        }
-                    },
-                    title = {
-                        BasicTextField(
-                            state = textFieldState,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .focusRequester(focusRequester)
-                                .runOnEnterKeyPressed(action = focusManager::clearFocus),
-                            textStyle = MaterialTheme.typography.bodyLarge
-                                .copy(color = MaterialTheme.colorScheme.onSurface),
-                            lineLimits = TextFieldLineLimits.SingleLine,
-                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                            onKeyboardAction = { focusManager.clearFocus() },
-                            cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                            decorator = {
-                                if (textFieldState.text.isEmpty()) {
-                                    Text(
-                                        text = stringResource(MR.strings.action_search_settings),
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        style = MaterialTheme.typography.bodyLarge,
-                                    )
-                                }
-                                it()
-                            },
-                        )
-                    },
-                    actions = {
-                        if (textFieldState.text.isNotEmpty()) {
-                            IconButton(onClick = { textFieldState.clearText() }) {
-                                Icon(
-                                    imageVector = MaterialSymbols.Rounded.Close,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                        }
-                    },
-                )
-                HorizontalDivider()
-            }
+            SearchToolbar(
+                searchQuery = searchQuery,
+                onChangeSearchQuery = { searchQuery = it.orEmpty() },
+                placeholderText = stringResource(MR.strings.action_search_settings),
+                onClickCloseSearch = navigator::pop,
+            )
         },
     ) { contentPadding ->
         SearchResult(
-            searchKey = { textFieldState.text.toString() },
+            searchKey = { searchQuery },
             listState = listState,
             contentPadding = contentPadding,
         ) { result ->
@@ -156,9 +81,10 @@ private fun SearchResult(
     onItemClick: (SearchResultItem) -> Unit,
 ) {
     val index = getIndex()
+    val currentSearchKey by rememberUpdatedState(searchKey)
     // The query is read here rather than in composition, so typing doesn't rebuild the index on every key
     val result by produceState<List<SearchResultItem>?>(initialValue = null, index) {
-        snapshotFlow(searchKey).collectLatest { searchKey ->
+        snapshotFlow { currentSearchKey() }.collectLatest { searchKey ->
             value = if (searchKey.isEmpty()) null else search(index, searchKey)
         }
     }
@@ -180,27 +106,11 @@ private fun SearchResult(
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     items(items = it) { item ->
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable { onItemClick(item) }
-                                .padding(horizontal = 24.dp, vertical = 14.dp),
-                        ) {
-                            Text(
-                                text = item.title,
-                                overflow = TextOverflow.Ellipsis,
-                                maxLines = 1,
-                                fontWeight = FontWeight.Normal,
-                                style = MaterialTheme.typography.titleMedium,
-                            )
-                            Text(
-                                text = item.breadcrumbs,
-                                modifier = Modifier.paddingFromBaseline(top = 16.dp),
-                                maxLines = 1,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                style = MaterialTheme.typography.bodySmall,
-                            )
-                        }
+                        BasicComponent(
+                            title = item.title,
+                            summary = item.breadcrumbs,
+                            onClick = { onItemClick(item) },
+                        )
                     }
                 }
             }

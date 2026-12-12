@@ -14,9 +14,6 @@ import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -32,14 +29,17 @@ import androidx.compose.ui.util.fastMap
 import androidx.compose.ui.util.fastMaxBy
 import dev.icerock.moko.resources.StringResource
 import tachiyomi.i18n.MR
+import tachiyomi.presentation.core.components.miuix.CircularProgressIndicator
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.MihonTheme
+import top.yukonga.miuix.kmp.basic.Text
 
 val DownloadedOnlyBannerBackgroundColor
-    @Composable get() = MaterialTheme.colorScheme.tertiary
+    @Composable get() = MihonTheme.colorScheme.tertiary
 val IncognitoModeBannerBackgroundColor
-    @Composable get() = MaterialTheme.colorScheme.primary
+    @Composable get() = MihonTheme.colorScheme.primary
 val IndexingBannerBackgroundColor
-    @Composable get() = MaterialTheme.colorScheme.secondary
+    @Composable get() = MihonTheme.colorScheme.secondary
 
 @Composable
 fun WarningBanner(
@@ -50,10 +50,10 @@ fun WarningBanner(
         text = stringResource(textRes),
         modifier = modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.error)
+            .background(MihonTheme.colorScheme.error)
             .padding(16.dp),
-        color = MaterialTheme.colorScheme.onError,
-        style = MaterialTheme.typography.bodyMedium,
+        color = MihonTheme.colorScheme.onError,
+        style = MihonTheme.typography.bodyMedium,
         textAlign = TextAlign.Center,
     )
 }
@@ -133,9 +133,9 @@ private fun DownloadedOnlyModeBanner(modifier: Modifier = Modifier) {
             .fillMaxWidth()
             .padding(4.dp)
             .then(modifier),
-        color = MaterialTheme.colorScheme.onTertiary,
+        color = MihonTheme.colorScheme.onTertiary,
         textAlign = TextAlign.Center,
-        style = MaterialTheme.typography.labelMedium,
+        style = MihonTheme.typography.labelMedium,
     )
 }
 
@@ -148,9 +148,9 @@ private fun IncognitoModeBanner(modifier: Modifier = Modifier) {
             .fillMaxWidth()
             .padding(4.dp)
             .then(modifier),
-        color = MaterialTheme.colorScheme.onPrimary,
+        color = MihonTheme.colorScheme.onPrimary,
         textAlign = TextAlign.Center,
-        style = MaterialTheme.typography.labelMedium,
+        style = MihonTheme.typography.labelMedium,
     )
 }
 
@@ -168,15 +168,15 @@ private fun IndexingDownloadBanner(modifier: Modifier = Modifier) {
         var textHeight by remember { mutableStateOf(0.dp) }
         CircularProgressIndicator(
             modifier = Modifier.requiredSize(textHeight),
-            color = MaterialTheme.colorScheme.onSecondary,
+            color = MihonTheme.colorScheme.onSecondary,
             strokeWidth = textHeight / 8,
         )
         Spacer(modifier = Modifier.width(8.dp))
         Text(
             text = stringResource(MR.strings.download_notifier_cache_renewal),
-            color = MaterialTheme.colorScheme.onSecondary,
+            color = MihonTheme.colorScheme.onSecondary,
             textAlign = TextAlign.Center,
-            style = MaterialTheme.typography.labelMedium,
+            style = MihonTheme.typography.labelMedium,
             onTextLayout = {
                 with(density) {
                     textHeight = it.size.height.toDp()

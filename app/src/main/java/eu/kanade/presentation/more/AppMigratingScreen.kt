@@ -5,17 +5,17 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import tachiyomi.i18n.MR
+import tachiyomi.presentation.core.components.miuix.CircularProgressIndicator
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.MihonTheme
+import top.yukonga.miuix.kmp.basic.Surface
+import top.yukonga.miuix.kmp.basic.Text
 
 /**
  * Shown instead of the app while migrations from the previous version run, so a slow first launch
@@ -34,13 +34,13 @@ fun AppMigratingScreen() {
             CircularProgressIndicator()
             Text(
                 text = stringResource(MR.strings.app_migrating_title),
-                style = MaterialTheme.typography.titleLarge,
+                style = MihonTheme.typography.titleLarge,
                 textAlign = TextAlign.Center,
             )
             Text(
                 text = stringResource(MR.strings.app_migrating_summary),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MihonTheme.typography.bodyMedium,
+                color = MihonTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
             )
         }

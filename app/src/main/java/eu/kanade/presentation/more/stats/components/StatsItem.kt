@@ -5,9 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -17,6 +14,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import tachiyomi.presentation.core.components.material.SECONDARY_ALPHA
 import tachiyomi.presentation.core.components.material.padding
+import tachiyomi.presentation.core.theme.MihonTheme
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.Text
 
 @Composable
 fun RowScope.StatsOverviewItem(
@@ -26,9 +26,9 @@ fun RowScope.StatsOverviewItem(
 ) {
     BaseStatsItem(
         title = title,
-        titleStyle = MaterialTheme.typography.titleLarge,
+        titleStyle = MihonTheme.typography.titleLarge,
         subtitle = subtitle,
-        subtitleStyle = MaterialTheme.typography.bodyMedium,
+        subtitleStyle = MihonTheme.typography.bodyMedium,
         icon = icon,
     )
 }
@@ -40,9 +40,9 @@ fun RowScope.StatsItem(
 ) {
     BaseStatsItem(
         title = title,
-        titleStyle = MaterialTheme.typography.bodyMedium,
+        titleStyle = MihonTheme.typography.bodyMedium,
         subtitle = subtitle,
-        subtitleStyle = MaterialTheme.typography.labelSmall,
+        subtitleStyle = MihonTheme.typography.labelSmall,
     )
 }
 
@@ -58,7 +58,7 @@ private fun RowScope.BaseStatsItem(
         modifier = Modifier
             .weight(1f)
             .fillMaxHeight(),
-        verticalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
+        verticalArrangement = Arrangement.spacedBy(MihonTheme.padding.small),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(
@@ -72,7 +72,7 @@ private fun RowScope.BaseStatsItem(
             text = subtitle,
             style = subtitleStyle
                 .copy(
-                    color = MaterialTheme.colorScheme.onSurface
+                    color = MihonTheme.colorScheme.onSurface
                         .copy(alpha = SECONDARY_ALPHA),
                 ),
             textAlign = TextAlign.Center,
@@ -82,7 +82,7 @@ private fun RowScope.BaseStatsItem(
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
+                tint = MihonTheme.colorScheme.primary,
             )
         }
     }

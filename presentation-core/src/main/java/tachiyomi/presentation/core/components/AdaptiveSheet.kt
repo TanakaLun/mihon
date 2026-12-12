@@ -1,118 +1,53 @@
 package tachiyomi.presentation.core.components
 
-import androidx.activity.compose.BackHandler
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.ModalBottomSheetProperties
-import androidx.compose.material3.Surface
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
-import kotlinx.coroutines.launch
+import tachiyomi.presentation.core.theme.LocalIsDarkTheme
+import tachiyomi.presentation.core.theme.LocalIsDynamicColor
+import top.yukonga.miuix.kmp.layout.BottomSheetDefaults
+import top.yukonga.miuix.kmp.overlay.OverlayBottomSheet
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 
+/**
+ * Bottom sheet following the Miuix defaults: standard drag handle, 24dp inside margin and
+ * 640dp maximum width. Visibility is kept locally so Miuix can play its exit animation before
+ * the caller removes this composable.
+ */
 @Composable
 fun AdaptiveSheet(
-    isTabletUi: Boolean,
     enableImplicitDismiss: Boolean,
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
+    title: String? = null,
+    startAction: @Composable (() -> Unit)? = null,
+    endAction: @Composable (() -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
-    val scope = rememberCoroutineScope()
-    if (isTabletUi) {
-        Dialog(
-            onDismissRequest = onDismissRequest,
-            properties = dialogProperties,
-        ) {
-            val alpha = remember { Animatable(0f) }
-            val internalOnDismissRequest: () -> Unit = {
-                if (alpha.targetValue > 0f) {
-                    scope.launch {
-                        alpha.animateTo(0f, sheetAnimationSpec)
-                        onDismissRequest()
-                    }
-                }
-            }
-            Box(
-                modifier = Modifier
-                    .clickable(
-                        interactionSource = null,
-                        indication = null,
-                        enabled = enableImplicitDismiss,
-                        onClick = internalOnDismissRequest,
-                    )
-                    .fillMaxSize()
-                    .alpha(alpha.value),
-                contentAlignment = Alignment.Center,
-            ) {
-                Surface(
-                    modifier = Modifier
-                        .widthIn(max = 460.dp)
-                        .clickable(
-                            interactionSource = null,
-                            indication = null,
-                            onClick = {},
-                        )
-                        .safeDrawingPadding()
-                        .padding(vertical = 16.dp)
-                        .then(modifier),
-                    shape = MaterialTheme.shapes.extraLarge,
-                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    content = {
-                        BackHandler(
-                            enabled =
-                            enableImplicitDismiss && remember { derivedStateOf { alpha.targetValue > 0f } }.value,
-                            onBack = internalOnDismissRequest,
-                        )
-                        content()
-                    },
-                )
+    var visible by remember { mutableStateOf(true) }
 
-                LaunchedEffect(Unit) {
-                    alpha.animateTo(1f, sheetAnimationSpec)
-                }
-            }
-        }
-    } else {
-        ModalBottomSheet(
-            onDismissRequest = onDismissRequest,
-            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-            sheetMaxWidth = 460.dp,
-            sheetGesturesEnabled = enableImplicitDismiss,
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-            dragHandle = null,
-            properties = ModalBottomSheetProperties(
-                shouldDismissOnBackPress = enableImplicitDismiss,
-                shouldDismissOnClickOutside = enableImplicitDismiss,
-            ),
-        ) {
-            Box(modifier = modifier) {
-                content()
-            }
-        }
-    }
+    OverlayBottomSheet(
+        show = visible,
+        modifier = modifier,
+        title = title,
+        startAction = startAction,
+        endAction = endAction,
+        onDismissRequest = if (enableImplicitDismiss) {
+            { visible = false }
+        } else {
+            null
+        },
+        onDismissFinished = onDismissRequest,
+        allowDismiss = enableImplicitDismiss,
+        backgroundColor = if (LocalIsDynamicColor.current) {
+            if (LocalIsDarkTheme.current) MiuixTheme.colorScheme.surfaceVariant else MiuixTheme.colorScheme.surface
+        } else {
+            BottomSheetDefaults.backgroundColor()
+        },
+        dimColor = MiuixTheme.colorScheme.windowDimming.copy(alpha = 0.2f),
+        content = content,
+    )
 }
-
-private val dialogProperties = DialogProperties(
-    usePlatformDefaultWidth = false,
-    decorFitsSystemWindows = false,
-)
-
-private val sheetAnimationSpec = tween<Float>(durationMillis = 350)

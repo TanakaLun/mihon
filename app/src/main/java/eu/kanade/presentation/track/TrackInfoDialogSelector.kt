@@ -3,43 +3,42 @@ package eu.kanade.presentation.track
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.systemBars
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.DatePicker
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.SelectableDates
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.minimumInteractiveComponentSize
-import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.presentation.theme.TachiyomiPreviewTheme
 import tachiyomi.i18n.MR
-import tachiyomi.presentation.core.components.ScrollbarLazyColumn
+import tachiyomi.presentation.core.components.FastScrollLazyColumn
 import tachiyomi.presentation.core.components.WheelNumberPicker
 import tachiyomi.presentation.core.components.WheelTextPicker
-import tachiyomi.presentation.core.components.material.AlertDialogContent
 import tachiyomi.presentation.core.components.material.padding
+import tachiyomi.presentation.core.components.miuix.DialogAction
+import tachiyomi.presentation.core.components.miuix.SheetDialogContent
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.SelectableDates
+import top.yukonga.miuix.kmp.basic.HorizontalDivider
+import top.yukonga.miuix.kmp.basic.NumberPicker
+import top.yukonga.miuix.kmp.basic.Surface
+import top.yukonga.miuix.kmp.preference.RadioButtonPreference
+import java.time.Instant
+import java.time.LocalDate
+import java.time.YearMonth
+import java.time.ZoneOffset
 
 @Composable
 fun TrackStatusSelector(
@@ -53,31 +52,18 @@ fun TrackStatusSelector(
         title = stringResource(MR.strings.status),
         content = {
             val state = rememberLazyListState()
-            ScrollbarLazyColumn(state = state) {
+            FastScrollLazyColumn(state = state) {
                 selections.forEach { (key, value) ->
                     val isSelected = selection == key
                     item {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(8.dp))
-                                .selectable(
-                                    selected = isSelected,
-                                    onClick = { onSelectionChange(key) },
-                                )
-                                .fillMaxWidth()
-                                .minimumInteractiveComponentSize(),
-                        ) {
-                            RadioButton(
-                                selected = isSelected,
-                                onClick = null,
-                            )
-                            Text(
-                                text = value?.let { stringResource(it) } ?: "",
-                                style = MaterialTheme.typography.bodyLarge.merge(),
-                                modifier = Modifier.padding(start = 24.dp),
-                            )
-                        }
+                        RadioButtonPreference(
+                            title = value?.let {
+                                stringResource(it)
+                            } ?: "",
+                            selected = isSelected,
+                            onClick = { onSelectionChange(key) },
+                            insideMargin = PaddingValues(vertical = 12.dp),
+                        )
                     }
                 }
             }
@@ -144,41 +130,76 @@ fun TrackDateSelector(
     onRemove: (() -> Unit)?,
     onDismissRequest: () -> Unit,
 ) {
-    val pickerState = rememberDatePickerState(
-        initialSelectedDateMillis = initialSelectedDateMillis,
-        selectableDates = selectableDates,
-    )
-    AlertDialogContent(
-        modifier = Modifier.windowInsetsPadding(WindowInsets.systemBars),
-        title = { Text(text = title) },
-        content = {
-            Column {
-                DatePicker(
-                    state = pickerState,
-                    title = null,
-                    headline = null,
-                    showModeToggle = false,
+    val initialDate = remember(initialSelectedDateMillis) {
+        Instant.ofEpochMilli(initialSelectedDateMillis).atZone(ZoneOffset.UTC).toLocalDate()
+    }
+    var year by remember(initialSelectedDateMillis) { mutableIntStateOf(initialDate.year) }
+    var month by remember(initialSelectedDateMillis) { mutableIntStateOf(initialDate.monthValue) }
+    var day by remember(initialSelectedDateMillis) { mutableIntStateOf(initialDate.dayOfMonth) }
+    val maxDay = YearMonth.of(year, month).lengthOfMonth()
+    LaunchedEffect(maxDay) {
+        if (day > maxDay) day = maxDay
+    }
+    val selectedMillis = remember(year, month, day) {
+        LocalDate.of(year, month, day.coerceAtMost(maxDay))
+            .atStartOfDay(ZoneOffset.UTC)
+            .toInstant()
+            .toEpochMilli()
+    }
+    val selectable = selectableDates.isSelectableDate(selectedMillis)
+    SheetDialogContent(
+        title = title,
+        actions = buildList {
+            if (onRemove != null) {
+                add(
+                    DialogAction(
+                        text = stringResource(MR.strings.action_ok),
+                        enabled = selectable,
+                        primary = true,
+                        onClick = { onConfirm(selectedMillis) },
+                    ),
                 )
-
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(start = 12.dp, top = 8.dp, end = 12.dp, bottom = 24.dp),
-                    horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small, Alignment.End),
-                ) {
-                    if (onRemove != null) {
-                        TextButton(onClick = onRemove) {
-                            Text(text = stringResource(MR.strings.action_remove))
-                        }
-                        Spacer(modifier = Modifier.weight(1f))
-                    }
-                    TextButton(onClick = onDismissRequest) {
-                        Text(text = stringResource(MR.strings.action_cancel))
-                    }
-                    TextButton(onClick = { onConfirm(pickerState.selectedDateMillis!!) }) {
-                        Text(text = stringResource(MR.strings.action_ok))
-                    }
-                }
+                add(DialogAction(text = stringResource(MR.strings.action_remove), onClick = onRemove))
+                add(DialogAction(text = stringResource(MR.strings.action_cancel), onClick = onDismissRequest))
+            } else {
+                add(DialogAction(text = stringResource(MR.strings.action_cancel), onClick = onDismissRequest))
+                add(
+                    DialogAction(
+                        text = stringResource(MR.strings.action_ok),
+                        enabled = selectable,
+                        primary = true,
+                        onClick = { onConfirm(selectedMillis) },
+                    ),
+                )
+            }
+        },
+        content = {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                NumberPicker(
+                    value = year,
+                    onValueChange = { year = it },
+                    range = 1970..2100,
+                    label = { it.toString() },
+                    modifier = Modifier.weight(1f).height(180.dp),
+                )
+                NumberPicker(
+                    value = month,
+                    onValueChange = { month = it },
+                    range = 1..12,
+                    label = { it.toString().padStart(2, '0') },
+                    modifier = Modifier.weight(1f).height(180.dp),
+                )
+                NumberPicker(
+                    value = day,
+                    onValueChange = { day = it },
+                    range = 1..maxDay,
+                    label = { it.toString().padStart(2, '0') },
+                    modifier = Modifier.weight(1f).height(180.dp),
+                )
             }
         },
     )
@@ -190,34 +211,14 @@ private fun BaseSelector(
     content: @Composable BoxScope.() -> Unit,
     onConfirm: () -> Unit,
     onDismissRequest: () -> Unit,
-    thirdButton: @Composable (RowScope.() -> Unit)? = null,
 ) {
-    AlertDialogContent(
-        modifier = Modifier.windowInsetsPadding(WindowInsets.systemBars),
-        title = { Text(text = title) },
-        text = {
-            Box(
-                modifier = Modifier.fillMaxWidth(),
-                content = content,
-            )
-        },
-        buttons = {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small, Alignment.End),
-            ) {
-                if (thirdButton != null) {
-                    thirdButton()
-                    Spacer(modifier = Modifier.weight(1f))
-                }
-                TextButton(onClick = onDismissRequest) {
-                    Text(text = stringResource(MR.strings.action_cancel))
-                }
-                TextButton(onClick = onConfirm) {
-                    Text(text = stringResource(MR.strings.action_ok))
-                }
-            }
-        },
+    SheetDialogContent(
+        title = title,
+        actions = listOf(
+            DialogAction(text = stringResource(MR.strings.action_cancel), onClick = onDismissRequest),
+            DialogAction(text = stringResource(MR.strings.action_ok), primary = true, onClick = onConfirm),
+        ),
+        content = { Box(Modifier.fillMaxWidth().weight(1f, fill = false), content = content) },
     )
 }
 
